@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 426.667">
+  <defs>
+    <filter id="fall" x="0" y="0" width="640" height="427" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="contact" x="0" y="0" width="640" height="427" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="2.1"/></filter>
+  </defs>
+  <path d="M17 415 179 404 628 291 631 308 263 400 112 421Z" opacity=".21" filter="url(#fall)"/>
+  <path d="M22 416 179 405 624 293" fill="none" stroke="#181710" stroke-width="4" opacity=".53" filter="url(#contact)"/>
+</svg>

@@ -1,0 +1,495 @@
+{
+  "report": [
+    {
+      "key": "1920x1080",
+      "geometry": {
+        "ctaBottom": 911,
+        "heroBottom": 952,
+        "overflow": false,
+        "heroSource": "/assets/hero.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    },
+    {
+      "key": "1440x900",
+      "geometry": {
+        "ctaBottom": 811,
+        "heroBottom": 848,
+        "overflow": false,
+        "heroSource": "/assets/hero.webp"
+      },
+      "errors": [],
+      "requestFlow": true
+    },
+    {
+      "key": "1024x768",
+      "geometry": {
+        "ctaBottom": 681,
+        "heroBottom": 711,
+        "overflow": false,
+        "heroSource": "/assets/hero.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    },
+    {
+      "key": "768x1024",
+      "geometry": {
+        "ctaBottom": 828,
+        "heroBottom": 865,
+        "overflow": false,
+        "heroSource": "/assets/hero.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    },
+    {
+      "key": "430x932",
+      "geometry": {
+        "ctaBottom": 764,
+        "heroBottom": 807,
+        "overflow": false,
+        "heroSource": "/assets/hero-mobile.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    },
+    {
+      "key": "390x844",
+      "geometry": {
+        "ctaBottom": 756,
+        "heroBottom": 799,
+        "overflow": false,
+        "heroSource": "/assets/hero-mobile.webp"
+      },
+      "errors": [],
+      "requestFlow": true
+    },
+    {
+      "key": "360x740",
+      "geometry": {
+        "ctaBottom": 658,
+        "heroBottom": 695,
+        "overflow": false,
+        "heroSource": "/assets/hero-mobile.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    },
+    {
+      "key": "1366x768",
+      "geometry": {
+        "ctaBottom": 681,
+        "heroBottom": 711,
+        "overflow": false,
+        "heroSource": "/assets/hero.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    },
+    {
+      "key": "1280x720",
+      "geometry": {
+        "ctaBottom": 635,
+        "heroBottom": 663,
+        "overflow": false,
+        "heroSource": "/assets/hero.webp"
+      },
+      "errors": [],
+      "requestFlow": false
+    }
+  ],
+  "profiles": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "profile": "Local, unthrottled",
+      "measurements": [
+        {
+          "phase": "cold",
+          "lcp": 196,
+          "lcpElement": "/assets/hero.webp",
+          "cls": 0.0000037752630288708844,
+          "tbt": 0,
+          "longTasks": [
+            50
+          ],
+          "jsRequests": 6,
+          "jsEncodedBytes": 140108,
+          "jsTransferBytes": 141908,
+          "totalTransferBytes": 886400,
+          "assets": [
+            {
+              "path": "/assets/vorota.svg",
+              "bytes": 948,
+              "start": 16,
+              "duration": 10
+            },
+            {
+              "path": "/assets/kontur.svg",
+              "bytes": 522,
+              "start": 17,
+              "duration": 9
+            },
+            {
+              "path": "/assets/hero.webp",
+              "bytes": 161224,
+              "start": 17,
+              "duration": 19
+            },
+            {
+              "path": "/assets/hero-shadow.svg",
+              "bytes": 580,
+              "start": 44,
+              "duration": 8
+            },
+            {
+              "path": "/assets/hero-pier-near.webp",
+              "bytes": 92028,
+              "start": 44,
+              "duration": 8
+            },
+            {
+              "path": "/assets/hero-pier-far.webp",
+              "bytes": 11700,
+              "start": 44,
+              "duration": 8
+            },
+            {
+              "path": "/assets/hero-motor.webp",
+              "bytes": 9992,
+              "start": 44,
+              "duration": 8
+            },
+            {
+              "path": "/assets/swing.webp",
+              "bytes": 12168,
+              "start": 146,
+              "duration": 10
+            },
+            {
+              "path": "/assets/picket.webp",
+              "bytes": 33530,
+              "start": 146,
+              "duration": 9
+            },
+            {
+              "path": "/assets/drive.webp",
+              "bytes": 88894,
+              "start": 146,
+              "duration": 12
+            },
+            {
+              "path": "/assets/workshop.webp",
+              "bytes": 150532,
+              "start": 146,
+              "duration": 13
+            },
+            {
+              "path": "/assets/sliding.webp",
+              "bytes": 26466,
+              "start": 146,
+              "duration": 12
+            },
+            {
+              "path": "/assets/sectional.webp",
+              "bytes": 11840,
+              "start": 147,
+              "duration": 15
+            },
+            {
+              "path": "/assets/wicket.webp",
+              "bytes": 26900,
+              "start": 147,
+              "duration": 19
+            }
+          ]
+        },
+        {
+          "phase": "warm",
+          "lcp": 152,
+          "lcpElement": "/assets/hero.webp",
+          "cls": 0,
+          "tbt": 0,
+          "longTasks": [],
+          "jsRequests": 6,
+          "jsEncodedBytes": 140108,
+          "jsTransferBytes": 0,
+          "totalTransferBytes": 4972,
+          "assets": [
+            {
+              "path": "/assets/vorota.svg",
+              "bytes": 0,
+              "start": 22,
+              "duration": 8
+            },
+            {
+              "path": "/assets/kontur.svg",
+              "bytes": 0,
+              "start": 22,
+              "duration": 9
+            },
+            {
+              "path": "/assets/hero.webp",
+              "bytes": 0,
+              "start": 24,
+              "duration": 7
+            },
+            {
+              "path": "/assets/swing.webp",
+              "bytes": 0,
+              "start": 37,
+              "duration": 6
+            },
+            {
+              "path": "/assets/picket.webp",
+              "bytes": 0,
+              "start": 37,
+              "duration": 6
+            },
+            {
+              "path": "/assets/drive.webp",
+              "bytes": 0,
+              "start": 37,
+              "duration": 6
+            },
+            {
+              "path": "/assets/workshop.webp",
+              "bytes": 0,
+              "start": 38,
+              "duration": 6
+            },
+            {
+              "path": "/assets/sliding.webp",
+              "bytes": 0,
+              "start": 38,
+              "duration": 6
+            },
+            {
+              "path": "/assets/sectional.webp",
+              "bytes": 0,
+              "start": 38,
+              "duration": 8
+            },
+            {
+              "path": "/assets/wicket.webp",
+              "bytes": 0,
+              "start": 39,
+              "duration": 9
+            },
+            {
+              "path": "/assets/hero-shadow.svg",
+              "bytes": 0,
+              "start": 41,
+              "duration": 7
+            },
+            {
+              "path": "/assets/hero-pier-near.webp",
+              "bytes": 0,
+              "start": 41,
+              "duration": 7
+            },
+            {
+              "path": "/assets/hero-pier-far.webp",
+              "bytes": 0,
+              "start": 41,
+              "duration": 7
+            },
+            {
+              "path": "/assets/hero-motor.webp",
+              "bytes": 0,
+              "start": 42,
+              "duration": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "profile": "4× CPU, 80 ms latency, 1.6 Mbps download",
+      "measurements": [
+        {
+          "phase": "cold",
+          "lcp": 1112,
+          "lcpElement": "/assets/hero-mobile.webp",
+          "cls": 0,
+          "tbt": 304,
+          "longTasks": [
+            354
+          ],
+          "jsRequests": 6,
+          "jsEncodedBytes": 140108,
+          "jsTransferBytes": 141908,
+          "totalTransferBytes": 626539,
+          "assets": [
+            {
+              "path": "/assets/vorota.svg",
+              "bytes": 948,
+              "start": 169,
+              "duration": 112
+            },
+            {
+              "path": "/assets/kontur.svg",
+              "bytes": 522,
+              "start": 172,
+              "duration": 110
+            },
+            {
+              "path": "/assets/hero-mobile.webp",
+              "bytes": 35196,
+              "start": 172,
+              "duration": 870
+            },
+            {
+              "path": "/assets/hero-mobile-shadow.svg",
+              "bytes": 571,
+              "start": 402,
+              "duration": 220
+            },
+            {
+              "path": "/assets/hero-mobile-near.webp",
+              "bytes": 12020,
+              "start": 402,
+              "duration": 578
+            },
+            {
+              "path": "/assets/hero-mobile-far.webp",
+              "bytes": 4156,
+              "start": 402,
+              "duration": 437
+            },
+            {
+              "path": "/assets/hero-mobile-motor.webp",
+              "bytes": 3060,
+              "start": 402,
+              "duration": 468
+            },
+            {
+              "path": "/assets/swing.webp",
+              "bytes": 12168,
+              "start": 1041,
+              "duration": 470
+            },
+            {
+              "path": "/assets/picket.webp",
+              "bytes": 33530,
+              "start": 1042,
+              "duration": 1047
+            },
+            {
+              "path": "/assets/drive.webp",
+              "bytes": 88894,
+              "start": 1042,
+              "duration": 2079
+            },
+            {
+              "path": "/assets/workshop.webp",
+              "bytes": 150532,
+              "start": 1042,
+              "duration": 2394
+            },
+            {
+              "path": "/assets/sliding.webp",
+              "bytes": 26466,
+              "start": 1042,
+              "duration": 1845
+            }
+          ]
+        },
+        {
+          "phase": "warm",
+          "lcp": 448,
+          "lcpElement": "/assets/hero-mobile.webp",
+          "cls": 0,
+          "tbt": 0,
+          "longTasks": [],
+          "jsRequests": 6,
+          "jsEncodedBytes": 140108,
+          "jsTransferBytes": 0,
+          "totalTransferBytes": 4372,
+          "assets": [
+            {
+              "path": "/assets/vorota.svg",
+              "bytes": 0,
+              "start": 150,
+              "duration": 107
+            },
+            {
+              "path": "/assets/kontur.svg",
+              "bytes": 0,
+              "start": 151,
+              "duration": 106
+            },
+            {
+              "path": "/assets/hero-mobile.webp",
+              "bytes": 0,
+              "start": 156,
+              "duration": 116
+            },
+            {
+              "path": "/assets/swing.webp",
+              "bytes": 0,
+              "start": 184,
+              "duration": 104
+            },
+            {
+              "path": "/assets/picket.webp",
+              "bytes": 0,
+              "start": 184,
+              "duration": 104
+            },
+            {
+              "path": "/assets/drive.webp",
+              "bytes": 0,
+              "start": 185,
+              "duration": 118
+            },
+            {
+              "path": "/assets/hero-mobile-shadow.svg",
+              "bytes": 0,
+              "start": 189,
+              "duration": 207
+            },
+            {
+              "path": "/assets/hero-mobile-near.webp",
+              "bytes": 0,
+              "start": 190,
+              "duration": 175
+            },
+            {
+              "path": "/assets/hero-mobile-far.webp",
+              "bytes": 0,
+              "start": 191,
+              "duration": 174
+            },
+            {
+              "path": "/assets/hero-mobile-motor.webp",
+              "bytes": 0,
+              "start": 193,
+              "duration": 188
+            },
+            {
+              "path": "/assets/workshop.webp",
+              "bytes": 0,
+              "start": 329,
+              "duration": 99
+            },
+            {
+              "path": "/assets/sliding.webp",
+              "bytes": 0,
+              "start": 330,
+              "duration": 98
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

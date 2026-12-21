@@ -1,0 +1,224 @@
+.motion-loader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #e3e2e0;
+  color: #0b0b0b;
+  pointer-events: none;
+  font-size: 13px;
+}
+
+[data-motion-boot="preparing"] .motion-loader { display: grid; }
+[data-motion-boot="ready"] .motion-loader { display: grid; animation: kontur-uncover .24s cubic-bezier(.27,.75,.32,1) both; }
+[data-motion-boot="fallback"] .motion-loader { display: none; }
+@keyframes kontur-uncover {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(0 0 0 100%); visibility: hidden; }
+}
+
+.hero-art img { scale: 1.12; }
+[data-gate-fallback] .hero-art img { visibility: hidden; }
+[data-gate-fallback] .hero-art picture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  scale: 1.12;
+  background: center / contain no-repeat url('/assets/motion/hero-desktop-backup.webp');
+}
+[data-gate-fallback="mobile"] .hero-art picture::before { background-image: url('/assets/motion/hero-mobile-backup.webp'); }
+.kontur-motion .hero-art { transform: translate3d(var(--pointer-x, 0), var(--pointer-y, 0), 0); }
+.motion-entering .hero-title img { animation: kontur-letter-start .48s cubic-bezier(.3,.76,.35,1) both; }
+.motion-entering .hero-art picture { animation: kontur-gate-start .62s cubic-bezier(.34,.08,.28,1) both; }
+@keyframes kontur-letter-start {
+  from { clip-path: inset(0 56% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes kontur-gate-start {
+  from { transform: translate3d(var(--gate-start, -16px), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.kontur-motion :is(.rail-item, .product-image, .material-image) img {
+  clip-path: inset(var(--cut-top, 0) var(--cut-right, 0) var(--cut-bottom, 0) var(--cut-left, 0));
+}
+img[data-object-id="sliding"] { --cut-right: calc((1 - var(--reveal, 1)) * 52%); }
+img[data-object-id="swing"] { --cut-left: calc((1 - var(--reveal, 1)) * 38%); --cut-right: var(--cut-left); }
+img[data-object-id="sectional"] { --cut-top: calc((1 - var(--reveal, 1)) * 58%); }
+img[data-object-id="wicket"] { --cut-right: calc((1 - var(--reveal, 1)) * 44%); }
+:is(img[data-object-id="profile"], img[data-object-id="picket"], img[data-object-id="welded"]) {
+  --cut-left: calc((1 - var(--reveal, 1)) * 56%);
+}
+img[data-object-id="drive"] { --cut-top: calc((1 - var(--reveal, 1)) * 45%); }
+
+.kontur-motion .workshop { overflow: clip; }
+.kontur-motion .workshop > img { transform: scale(var(--work-zoom, 1)) translateX(var(--work-travel, 0%)); }
+.kontur-motion .workshop::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 63% 55%, #efeee9b3, transparent 24%);
+  opacity: var(--work-light, 0);
+}
+.kontur-motion .material-image { position: relative; }
+.kontur-motion .material-image::after {
+  content: '';
+  position: absolute;
+  inset: 15% 2%;
+  background: linear-gradient(103deg, transparent 33%, #f7f6f0 52%, transparent 64%);
+  opacity: calc(var(--sample-light, 0) * .19);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.pin-keyboard-link { display: none; }
+[data-pinned] { height: calc(var(--pin-height) + var(--pin-distance)); overflow-anchor: none; }
+[data-pinned] .motion-stage {
+  position: sticky;
+  top: 0;
+  height: var(--pin-height);
+  isolation: isolate;
+  overflow: clip;
+  background: color-mix(in srgb,
+    color-mix(in srgb, #fefefe, #e3e2e0 var(--stage-gray, 0%)),
+    #0a0809 var(--stage-tone, 0%));
+}
+[data-pinned] :is(.catalog,.fences,.automation) { position: absolute; inset: 0 0 auto; background: transparent; }
+[data-pinned] :is(.catalog,.fences,.automation):not([inert]) { z-index: 3; }
+[data-pinned] :is(.product,.material-grid article,.section-head,.price-line,.fence-prices,.automation-figure,.automation-copy) {
+  opacity: var(--object-alpha, 0);
+}
+[data-pinned] :is(.product-image,.material-image) img { clip-path: none; }
+[data-pinned] :is(.product-image img,.material-image img,.automation-figure,.automation-copy) {
+  translate:
+    calc(var(--object-in, 0) * var(--enter-x, 0px) + var(--object-out, 0) * var(--exit-x, 0px))
+    calc(var(--object-in, 0) * var(--enter-y, 0px) + var(--object-out, 0) * var(--exit-y, 0px));
+}
+[data-pinned] .product img[data-object-id="sliding"] { --enter-x: -28px; --exit-x: 24px; }
+[data-pinned] .product img[data-object-id="swing"] { --enter-x: -12px; --enter-y: 10px; --exit-x: -12px; --exit-y: -7px; }
+[data-pinned] .product img[data-object-id="sectional"] { --enter-y: 20px; --exit-y: -17px; }
+[data-pinned] .product img[data-object-id="wicket"] { --enter-x: 17px; --enter-y: 5px; --exit-y: 14px; }
+[data-pinned] .material-image img[data-object-id="profile"] { --enter-x: -18px; --enter-y: 8px; --exit-x: -15px; }
+[data-pinned] .material-image img[data-object-id="picket"] { --enter-y: 19px; --exit-y: -13px; }
+[data-pinned] .material-image img[data-object-id="welded"] { --enter-x: 18px; --enter-y: 10px; --exit-x: 16px; }
+[data-pinned] .automation-figure { --enter-x: -27px; --enter-y: 9px; }
+[data-pinned] .automation-copy { --enter-y: 8px; }
+.kontur-motion .motion-track:not([data-pinned]) .automation {
+  background: color-mix(in srgb, #0a0809, #e3e2e0 var(--flow-tone, 0%));
+}
+[data-pinned] [inert] { pointer-events: none; }
+[data-pinned] [inert] { user-select: none; }
+[data-pinned] .pin-keyboard-link {
+  display: block;
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  right: var(--gutter);
+  padding: 8px 12px;
+  background: var(--ink);
+  color: white;
+  clip-path: inset(50%);
+}
+[data-pinned] .pin-keyboard-link:focus-visible { clip-path: none; }
+[data-pinned] .pin-keyboard-back { right: auto; left: var(--gutter); }
+
+[data-pin-compact] :is(.catalog,.fences) { padding-block: clamp(14px, 4.1vh, 39px); }
+[data-pin-compact] :is(.catalog,.fences,.automation) h2 { font-size: clamp(29px, 5.85vh, 57px); }
+[data-pin-compact] .section-head { margin-bottom: clamp(12px, 3vh, 25px); }
+[data-pin-compact] .catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1.3vw, 18px); }
+[data-pin-compact] .product-image { aspect-ratio: auto; height: clamp(78px, 23vh, 248px); }
+[data-pin-compact] .material-image { aspect-ratio: auto; height: clamp(82px, 27vh, 260px); }
+[data-pin-compact] .product-copy { padding-top: 2px; padding-bottom: 8px; }
+[data-pin-compact] .product-copy p { margin-top: 5px; }
+[data-pin-compact] .fence-prices { margin-top: clamp(10px, 2.8vh, 23px); }
+[data-pin-compact] .automation-grid { padding-block: clamp(19px, 4.5vh, 44px); }
+[data-pin-compact] .automation-figure { max-height: min(510px, calc(var(--pin-height) - 104px)); }
+[data-pin-compact] .drive-sprites { width: min(100%, calc((var(--pin-height) - 104px) * 1.5), 765px); }
+[data-pin-compact] .automation-figure img { max-height: min(510px, calc(var(--pin-height) - 104px)); }
+
+.automation-figure { position: relative; isolation: isolate; overflow: clip; aspect-ratio: 3 / 2; max-height: 510px; }
+.drive-sprites {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100%, 765px);
+  aspect-ratio: 3 / 2;
+  translate: -50% -50%;
+  overflow: clip;
+  display: none;
+  visibility: hidden;
+}
+.drive-part { position: absolute; background: center / 100% 100% no-repeat; }
+.kontur-motion [data-loading] .drive-sprites { display: block; }
+.kontur-motion [data-ready] .drive-sprites { visibility: visible; }
+.kontur-motion .automation-figure[data-ready] > img { visibility: hidden; }
+.kontur-motion .drive-gate {
+  left: 22.79%;
+  top: -6.35%;
+  width: 121.09%;
+  height: 76.86%;
+  background-image: url('/assets/motion/assembly-gate-oblique.webp');
+  transform: translate3d(var(--rack-travel, 0%), var(--rack-rise, 0%), 0);
+}
+.kontur-motion .drive-housing {
+  left: 1.95%;
+  top: 14.16%;
+  width: 57.94%;
+  height: 84.47%;
+  background-image: url('/assets/motion/assembly-motor.webp');
+}
+.kontur-motion .drive-pinion {
+  left: 44.65%;
+  top: 67.25%;
+  width: 10.2%;
+  aspect-ratio: 754 / 888;
+  background-image: url('/assets/motion/assembly-gear-oblique.webp');
+  transform-origin: 64.5% 51%;
+  transform: translate(-64.5%, -51%) rotate(var(--pinion-angle, 0deg));
+}
+
+[data-title-fallback] .hero-title img { visibility: hidden; }
+[data-title-fallback] .hero-title span {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-size: min(20vw, 22vh);
+  font-weight: 720;
+  letter-spacing: -.06em;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.kontur-motion :is(.action, .product-price a, .close) { transition: color .12s, background-color .12s, scale .12s; }
+.kontur-motion :is(.action, .product-price a, .close):active { scale: .975; }
+.kontur-motion .contact-dialog[open] { animation: kontur-dialog-in .16s ease-out both; }
+.kontur-motion .mobile-menu[open] nav { animation: kontur-menu-in .16s ease-out both; }
+@keyframes kontur-dialog-in {
+  from { opacity: .7; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes kontur-menu-in {
+  from { clip-path: inset(0 0 45% 0); }
+  to { clip-path: inset(0); }
+}
+
+@media (max-width: 700px) {
+  .motion-entering .hero-art picture { animation-duration: .43s; --gate-start: -9px; }
+  .motion-entering .hero-title img { animation-duration: .34s; }
+  .kontur-motion .workshop > img { transform: none; }
+  .kontur-motion .workshop::before { inset: auto 0 0; height: auto; aspect-ratio: 1.6; }
+  .automation-figure { max-height: 310px; }
+  .drive-sprites { width: min(100%, 465px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-boot="ready"] .motion-loader { display: none; animation: none; }
+}
