@@ -1,0 +1,24 @@
+{
+  "site": "КОНТУР",
+  "route": "/",
+  "schemaVersion": 1,
+  "content": {
+    "source": "app/data.js",
+    "directions": "Stable IDs, details identify gate products. Optional image selects an existing art asset independently of the ID. Prices are found by semantic ID.",
+    "materials": "Stable IDs; links bind the same ID to the estimate.",
+    "projectsAndReviews": "Verified data only. Empty collections retain their original explicit demonstration disclosures.",
+    "contacts": "Original demo mode. Preparing and copying a request do not send it."
+  },
+  "engine": {"package": "gsap", "version": "3.15.1", "plugins": ["ScrollTrigger"], "entry": "app/motion.jsx", "lifecycle": "React cleanup, matchMedia, local context, resize/intersection observers and visibility. No site-wide animation RAF or scroll capture."},
+  "scenes": [
+    {"target": "hero / driveway-gate", "source": "app/gate-art.js", "driver": "A reversible GSAP motor stroke on the leaf. A keyboard/touch pause button stops the actual motor. Only the tightly cropped moving leaf is rasterized once at a capped display density; fixed and foreground masks share the source. During desktop scrolling the paused pose is cached once; original layers resume without restarting the physical cycle. The bitmap is registered with a stationary outer chassis and near occlusion stencil. The oblique view uses the rail's vanishing point; the mobile elevation travels horizontally.", "assets": ["public/assets/motion/hero-desktop-unified.webp", "public/assets/motion/hero-mobile-unified.webp"], "fallback": "Same approved original picture, then matching low-weight backup if active source fails. Reduced motion is still."},
+    {"target": "hero foreground / title", "driver": "Opposed mouse-only quickTo camera coordinates. A separately registered middle carriage changes its projection around the rail vanishing point relative to the upright and motor; this is independent of the inner powered leaf stroke. CTA and letter baselines do not drift during reading."},
+    {"target": "directions / workshop", "driver": "Individual opening tracks on the illustrations; optical approach on the workshop image while text stays fixed. On an eligible wide screen the catalogue physically covers the lower working image."},
+    {"target": ["catalog", "fences", "automation"], "source": "app/gate-stage.js", "driver": "One ScrollTrigger-controlled timeline; browser-native sticky frame with a reserved track and a measured header offset. Per-item trajectories and readable holds. The last wicket and welded sample bridge their respective changeovers until the incoming group has resolved, on independent persistent background planes. A moving rack and pinion remain registered to their housing.", "counts": "Measured live panels and normalized collection order; missing artwork groups, tall content or insufficient viewport height use normal document flow."},
+    {"target": ["projects","process","reviews","contacts"], "driver": "Intentional reading holds; no repeated paragraph animations. Footer links retain the original destinations."},
+    {"target": ["estimate","contact-dialog","header","mobile-menu"], "source": ["app/estimate.jsx","app/motion.css"], "driver": "Native controls and dialog/details state. Discrete entry/exit transitions for menu, panel and backdrop. Header edge and mark stay legible in the sticky state. GSAP handles indicative images/arrows on real fine-pointer hover or keyboard focus."}
+  ],
+  "profiles": {"eligible": "Width ≥960, real fine pointer + hover, no reduced-motion, more than 565 px AFTER the sticky header, and every panel fits. A hybrid's touch-point count alone does not disqualify it.", "other": "Natural vertical flow: no arena, spacer, or capture; local gate/rail/material/motor motions.", "reduced": "Immediately legible content, no workbench, no autonomous, pointer, or scrubbed motion."},
+  "readiness": "Decode currentSrc, wordmark, title and required local Onest glyphs. Guard against failure by deadline; no minimum wait. Decode drive sprites near entry.",
+  "verification": {"production": "npm run build; npm run qa:browser; npm run qa:motion", "observed": {"motionProfiles": 13, "siteProfiles": 9, "prominentHoverChecks": 22, "fixtureCounts": [0,1,4,5,15], "intermediateHandoffSamplesPerEligibleProfile": 15, "menuAndDialogIntermediateFrames": true, "directHashAndHistory": true, "hybridAndPortraitLandscape": true, "noRealContact": true}, "limitations": "Browser emulation is not a physical device or field-performance measurement. No real messages or deployment."}
+}

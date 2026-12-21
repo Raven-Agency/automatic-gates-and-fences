@@ -4,7 +4,7 @@ const { spawn } = require('node:child_process');
 const { chromium } = require('playwright-core');
 
 let origin;
-const out = '.project-planning/evidence/motion/';
+const out = (process.env.KONTUR_QA_OUT || '.project-planning/evidence/motion') + '/';
 const sizes = [[1920,1080],[1440,900],[1366,768],[1280,720],[1024,768],[768,1024],[430,932],[390,844],[360,740],[1366,608],[1280,590],[1024,540],[960,480]];
 const nextPaint = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 const scroll = async (page, y) => {
@@ -21,25 +21,24 @@ async function observeBoot(browser) {
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.documentElement.dataset.motionBoot === 'preparing');
   assert.equal(await page.locator('.motion-loader').isVisible(), true);
-  await page.screenshot({path:out+'boot-waiting.png'});
+  if(!process.env.QA_LIGHT) await page.screenshot({path:out+'boot-waiting.png'});
   release();
   await page.waitForFunction(() => document.documentElement.dataset.motionBoot === 'ready');
-  await page.locator('.hero.motion-entering').waitFor();
-  await page.waitForFunction(() => {
-    const gate = document.querySelector('.hero-art picture').getAnimations()[0];
-    return gate && gate.currentTime >= 245;
-  });
-  await page.screenshot({path:out+'hero-development.png'});
-  await page.locator('.hero.motion-entering').waitFor({ state: 'detached' });
-  assert.equal(await page.locator('.motion-loader').isVisible(), false);
-  const before = await page.locator('.hero-art').evaluate(el => getComputedStyle(el).transform);
-  const b = await page.locator('.hero-art').boundingBox();
-  await page.mouse.move(b.x + b.width * .61, b.y + b.height * .44);
-  await page.waitForFunction(() => Math.abs(parseFloat(document.querySelector('.hero-art').style.getPropertyValue('--pointer-x'))) > 1);
-  await page.screenshot({path:out+'hero-pointer.png'});
+  await page.locator('.gate-leaf').waitFor();
+  await page.waitForFunction(()=>getComputedStyle(document.querySelector('.gate-leaf')).transform!=='matrix(1, 0, 0, 1, 0, 0)');
+  const pause=page.getByRole('button',{name:'Пауза движения ворот'});await pause.click();
+  const leaf=page.locator('.gate-leaf'), rest=await leaf.evaluate(e=>getComputedStyle(e).transform);
+  await page.waitForTimeout(330);assert.equal(await leaf.evaluate(e=>getComputedStyle(e).transform),rest);
+  assert.equal(await pause.getAttribute('aria-pressed'),'true');await pause.press('Enter');assert.equal(await pause.getAttribute('aria-pressed'),'false');
+  const chassis=await page.locator('.gate-fixed').evaluate(el=>getComputedStyle(el).transform);
+  assert.equal(chassis,'none');
+  await page.locator('.motion-loader').waitFor({state:'hidden'});
+  const art=page.locator('.hero-art'), b=await art.boundingBox();
+  await page.mouse.move(b.x+b.width*.80,b.y+b.height*.48);
+  await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.hero-art')).transform).m41)>3);
+  assert.ok(await page.locator('.hero-title').evaluate(el=>Math.sign(new DOMMatrix(getComputedStyle(el).transform).m41)!==Math.sign(new DOMMatrix(getComputedStyle(document.querySelector('.hero-art')).transform).m41)));
   await page.mouse.move(1,1);
-  await page.waitForFunction(() => document.querySelector('.hero-art').style.getPropertyValue('--pointer-x') === '0.00px');
-  assert.equal(await page.locator('.hero-art').evaluate(el => getComputedStyle(el).transform), before);
+  await page.waitForFunction(()=>Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.hero-art')).transform).m41)<.1);
   await scroll(page, 1000);
   await scroll(page, 0);
   assert.equal(await page.locator('.motion-entering').count(), 0);
@@ -86,48 +85,26 @@ async function scan(page, size) {
   const hero = await page.locator('.hero-actions').boundingBox();
   if (height >= 720) assert.ok(hero.y + hero.height <= height);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-  await page.screenshot({path:out+'settled-'+key+'.png'});
+  if(!process.env.QA_LIGHT) await page.screenshot({path:out+'settled-'+key+'.png'});
   const heroArt = page.locator('.hero-art');
   assert.equal(await heroArt.locator('img').count(),1);
   assert.equal(await heroArt.locator('.hero-layer').count(),0);
   const track = await page.locator('.motion-track').evaluate(el => ({
-    top: el.getBoundingClientRect().top + scrollY,
+    top: el.getBoundingClientRect().top + scrollY - (document.querySelector('.header').offsetHeight - (innerWidth<=700?5:12)),
     isPinned: el.hasAttribute('data-pinned'),
     distance: parseFloat(el.style.getPropertyValue('--pin-distance')),
   }));
-  assert.equal(track.isPinned, width >= 960);
-  const objects = await page.locator('.rail-item img, .product-image img, .material-image img').evaluateAll(nodes => nodes.map(node => {
-    const box = node.parentElement.getBoundingClientRect();
-    return { top: box.top + scrollY, height: box.height, object: node.dataset.objectId, material: node.parentElement.classList.contains('material-image'), rail: node.parentElement.classList.contains('rail-item') };
-  }));
-  const samples = [];
-  for (const [index, object] of objects.entries()) {
-    if (track.isPinned && !object.rail) continue;
-    const start = object.top + object.height * (object.rail ? .35 : .23) - height * .9;
-    const middle = start + height * .21;
-    const end = start + height * .46;
-    const states = [];
-    for (const y of [start,middle,end,middle]) {
-      await scroll(page,y);
-      states.push(await page.locator('.rail-item img, .product-image img, .material-image img').nth(index).evaluate(element => ({
-        clip: getComputedStyle(element).clipPath,
-        reveal: Number(element.style.getPropertyValue('--reveal')),
-        top: Math.round(element.getBoundingClientRect().top),
-      })));
-    }
-    assert.ok(states[2].reveal > states[0].reveal, key + ' ' + object.object);
-    assert.equal(states[1].clip, states[3].clip, key + ' reverse ' + object.object);
-    samples.push({ object: object.object, states });
+  const available=await page.evaluate(()=>innerHeight-document.querySelector('.header').offsetHeight+(innerWidth<=700?5:12));
+  assert.equal(track.isPinned,width>=960 && available>565 && await page.locator('.motion-stage > section').evaluateAll(nodes=>nodes.every(el=>el.offsetHeight<=innerHeight-document.querySelector('.header').offsetHeight+11)),key+' fit');
+  const samples=[];
+  for(const image of await page.locator(track.isPinned?'.rail-item img':'.rail-item img,.product-image img,.material-image img').all()){
+    const geometry=await image.evaluate(el=>{const b=el.parentElement.getBoundingClientRect();return [scrollY+b.top,b.height]});
+    const from=Math.max(0,geometry[0]-height*.9),to=Math.max(0,geometry[0]+geometry[1]*.5-height*.55),mid=(from+to)/2;
+    const values=[];for(const y of [from,mid,to,mid]){await scroll(page,y);values.push(await image.evaluate(el=>getComputedStyle(el).clipPath));}
+    assert.notEqual(values[0],values[2],key+' optical opening');assert.equal(values[1],values[3],key+' reversible optical opening');samples.push(values);
   }
-  const work = await page.locator('.workshop').evaluate(el => ({ top: el.getBoundingClientRect().top + scrollY, height: el.offsetHeight }));
-  const workshop = [];
-  for (const offset of [.72,.45,.20,.45]) {
-    await scroll(page,work.top+work.height*.52-height*offset);
-    workshop.push(await page.locator('.workshop').evaluate(el => ({
-      travel: el.style.getPropertyValue('--work-travel'), light: el.style.getPropertyValue('--work-light'), top: el.getBoundingClientRect().top,
-    })));
-    if (offset === .45) await page.screenshot({ path:out+'workshop-'+key+'.png' });
-  }
+  const workshop=[];const work=await page.locator('.workshop').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,height:el.offsetHeight}));
+  for(const offset of [.72,.45,.20,.45]){await scroll(page,work.top+work.height*.52-height*offset);workshop.push(await page.locator('.workshop > img').evaluate(el=>getComputedStyle(el).transform));}
   assert.deepEqual(workshop[1],workshop[3]);
   const phases = [];
   if (track.isPinned) {
@@ -135,25 +112,31 @@ async function scan(page, size) {
       await scroll(page,track.top+track.distance*progress);
       const state = await page.locator('.motion-stage').evaluate(el => ({
         panel: el.dataset.panel, top: Math.round(el.getBoundingClientRect().top),
-        background: getComputedStyle(el).backgroundColor, drive: document.querySelector('.automation-figure').dataset.engaged || null,
-        catalogUnits: [...el.querySelectorAll('.product')].map(unit=>[getComputedStyle(unit).opacity,getComputedStyle(unit.querySelector('img')).translate]),
-        fenceUnits: [...el.querySelectorAll('.material-grid article')].map(unit=>[getComputedStyle(unit).opacity,getComputedStyle(unit.querySelector('img')).translate]),
+        background: [...el.querySelectorAll('.bench-ground')].map(bg=>getComputedStyle(bg).opacity).join('/'), drive: parseFloat(getComputedStyle(document.querySelector('.automation-figure')).getPropertyValue('--pinion-angle'))||0,
+        catalogUnits: [...el.querySelectorAll('.product')].map(unit=>[getComputedStyle(unit).opacity,getComputedStyle(unit.querySelector('img')).transform]),
+        fenceUnits: [...el.querySelectorAll('.material-grid article')].map(unit=>[getComputedStyle(unit).opacity,getComputedStyle(unit.querySelector('img')).transform]),
         panelClips: [...el.querySelectorAll(':scope > section')].map(panel=>getComputedStyle(panel).clipPath),
       }));
-      if (progress < 1) assert.ok(Math.abs(state.top) <= 1, key+' expected stable stage');
-      else assert.ok(state.top < -5, key+' expected pin release');
+      if (progress < 1) assert.ok(Math.abs(state.top - (height-available)) <= 2, key+' expected stable stage');
+      else assert.ok(state.top < height-available-5, key+' expected pin release');
       phases.push({progress,...state});
-      if ([.10,.28,.355,.51,.625,.71,.86,.95].includes(progress)) await page.screenshot({path:out+'stage-'+key+'-'+progress+'.png'});
+      if ([.10,.28,.355,.51,.625,.71,.86,.95].includes(progress)) if(!process.env.QA_LIGHT) await page.screenshot({path:out+'stage-'+key+'-'+progress+'.png'});
+    }
+    // During both switches a recognizable object must bridge the gap.
+    for(const fraction of [.29,.32,.35,.37,.39,.42,.45,.67,.70,.73,.75,.77,.79,.81,.84]){
+      await scroll(page,track.top+track.distance*fraction);
+      const strongest=await page.locator('.product,.material-grid article,.automation-figure').evaluateAll(nodes=>Math.max(...nodes.map(n=>Number(getComputedStyle(n).opacity))));
+      assert.ok(strongest>.50,key+' empty central reveal at '+fraction+' ('+strongest+')');
     }
     assert.equal(phases[0].panel,'catalog');
     assert.equal(phases[3].panel,'fences');
     assert.equal(phases[7].panel,'automation');
     assert.equal(new Set([phases[0].background,phases[3].background,phases[7].background]).size,3);
     assert.ok(new Set(phases[1].catalogUnits.map(unit=>unit[0])).size >= 3);
-    assert.ok(new Set(phases[4].fenceUnits.map(unit=>unit[0])).size >= 2);
+    assert.ok(new Set(phases[5].fenceUnits.map(unit=>unit[0])).size >= 2);
     assert.ok(phases.every(phase=>phase.panelClips.every(clip=>clip==='none')));
     assert.deepEqual(phases[6].fenceUnits,phases[8].fenceUnits);
-    assert.equal(phases[6].drive,'moving');
+    assert.ok(phases[6].drive>0);
     await scroll(page, track.top+track.distance*.10);
     await page.mouse.move(width*.5, height*.5);
     await page.mouse.wheel(0, Math.round(track.distance*.41));
@@ -166,7 +149,7 @@ async function scan(page, size) {
     await page.waitForFunction(() => document.querySelector('.motion-stage').dataset.panel === 'catalog');
     await page.goto(origin+'/#automation');
     await page.waitForFunction(() => !document.querySelector('#automation').inert);
-    assert.ok(Math.abs(await page.locator('.motion-stage').evaluate(el=>el.getBoundingClientRect().top)) <= 1);
+    assert.ok(Math.abs((await page.locator('.motion-stage').evaluate(el=>el.getBoundingClientRect().top))-(height-available)) <= 2);
     await page.locator('#automation .pin-keyboard-link[href="#fences"]').focus();
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.activeElement.id === 'fences');
@@ -179,15 +162,16 @@ async function scan(page, size) {
     await page.waitForFunction(() => document.querySelector('.automation-figure').dataset.ready === 'true');
     for (const offset of [.8,.59,.36,.59]) {
       await scroll(page,box.top+box.height*.45-height*offset);
-      phases.push(await page.locator('.automation-figure').evaluate(el=>({offset:el.style.getPropertyValue('--rack-travel'), angle:el.style.getPropertyValue('--pinion-angle')})));
-      if (offset === .59) await page.screenshot({path:out+'drive-'+key+'.png'});
+      phases.push(await page.locator('.automation-figure').evaluate(el=>({offset:el.style.getPropertyValue('--rack-travel'), angle:getComputedStyle(el).getPropertyValue('--pinion-angle')})));
+      if (offset === .59) if(!process.env.QA_LIGHT) await page.screenshot({path:out+'drive-'+key+'.png'});
     }
     assert.equal(phases[1].angle,phases[3].angle);
     assert.notEqual(phases[0].angle,phases[1].angle);
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(() => !document.querySelector('[data-pinned]') && !document.documentElement.classList.contains('kontur-motion'));
-  assert.equal(await page.locator('[inert]').count(),0);
+  assert.equal(await page.locator('[inert], [data-pin-compact]').count(),0);
+  assert.equal(await page.locator('.motion-switch').isVisible(),false);
   assert.deepEqual(errors,[]);
   return {key,track,samples,workshop,phases};
 }

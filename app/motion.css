@@ -30,87 +30,21 @@
   background: center / contain no-repeat url('/assets/motion/hero-desktop-backup.webp');
 }
 [data-gate-fallback="mobile"] .hero-art picture::before { background-image: url('/assets/motion/hero-mobile-backup.webp'); }
-.kontur-motion .hero-art { transform: translate3d(var(--pointer-x, 0), var(--pointer-y, 0), 0); }
-.motion-entering .hero-title img { animation: kontur-letter-start .48s cubic-bezier(.3,.76,.35,1) both; }
-.motion-entering .hero-art picture { animation: kontur-gate-start .62s cubic-bezier(.34,.08,.28,1) both; }
-@keyframes kontur-letter-start {
-  from { clip-path: inset(0 56% 0 0); }
-  to { clip-path: inset(0); }
-}
-@keyframes kontur-gate-start {
-  from { transform: translate3d(var(--gate-start, -16px), 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
 
-.kontur-motion :is(.rail-item, .product-image, .material-image) img {
-  clip-path: inset(var(--cut-top, 0) var(--cut-right, 0) var(--cut-bottom, 0) var(--cut-left, 0));
-}
-img[data-object-id="sliding"] { --cut-right: calc((1 - var(--reveal, 1)) * 52%); }
-img[data-object-id="swing"] { --cut-left: calc((1 - var(--reveal, 1)) * 38%); --cut-right: var(--cut-left); }
-img[data-object-id="sectional"] { --cut-top: calc((1 - var(--reveal, 1)) * 58%); }
-img[data-object-id="wicket"] { --cut-right: calc((1 - var(--reveal, 1)) * 44%); }
-:is(img[data-object-id="profile"], img[data-object-id="picket"], img[data-object-id="welded"]) {
-  --cut-left: calc((1 - var(--reveal, 1)) * 56%);
-}
-img[data-object-id="drive"] { --cut-top: calc((1 - var(--reveal, 1)) * 45%); }
-
-.kontur-motion .workshop { overflow: clip; }
-.kontur-motion .workshop > img { transform: scale(var(--work-zoom, 1)) translateX(var(--work-travel, 0%)); }
-.kontur-motion .workshop::before {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse at 63% 55%, #efeee9b3, transparent 24%);
-  opacity: var(--work-light, 0);
-}
-.kontur-motion .material-image { position: relative; }
-.kontur-motion .material-image::after {
-  content: '';
-  position: absolute;
-  inset: 15% 2%;
-  background: linear-gradient(103deg, transparent 33%, #f7f6f0 52%, transparent 64%);
-  opacity: calc(var(--sample-light, 0) * .19);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-.pin-keyboard-link { display: none; }
-[data-pinned] { height: calc(var(--pin-height) + var(--pin-distance)); overflow-anchor: none; }
-[data-pinned] .motion-stage {
-  position: sticky;
-  top: 0;
-  height: var(--pin-height);
-  isolation: isolate;
-  overflow: clip;
-  background: color-mix(in srgb,
-    color-mix(in srgb, #fefefe, #e3e2e0 var(--stage-gray, 0%)),
-    #0a0809 var(--stage-tone, 0%));
-}
-[data-pinned] :is(.catalog,.fences,.automation) { position: absolute; inset: 0 0 auto; background: transparent; }
-[data-pinned] :is(.catalog,.fences,.automation):not([inert]) { z-index: 3; }
-[data-pinned] :is(.product,.material-grid article,.section-head,.price-line,.fence-prices,.automation-figure,.automation-copy) {
-  opacity: var(--object-alpha, 0);
-}
-[data-pinned] :is(.product-image,.material-image) img { clip-path: none; }
-[data-pinned] :is(.product-image img,.material-image img,.automation-figure,.automation-copy) {
-  translate:
-    calc(var(--object-in, 0) * var(--enter-x, 0px) + var(--object-out, 0) * var(--exit-x, 0px))
-    calc(var(--object-in, 0) * var(--enter-y, 0px) + var(--object-out, 0) * var(--exit-y, 0px));
-}
-[data-pinned] .product img[data-object-id="sliding"] { --enter-x: -28px; --exit-x: 24px; }
-[data-pinned] .product img[data-object-id="swing"] { --enter-x: -12px; --enter-y: 10px; --exit-x: -12px; --exit-y: -7px; }
-[data-pinned] .product img[data-object-id="sectional"] { --enter-y: 20px; --exit-y: -17px; }
-[data-pinned] .product img[data-object-id="wicket"] { --enter-x: 17px; --enter-y: 5px; --exit-y: 14px; }
-[data-pinned] .material-image img[data-object-id="profile"] { --enter-x: -18px; --enter-y: 8px; --exit-x: -15px; }
-[data-pinned] .material-image img[data-object-id="picket"] { --enter-y: 19px; --exit-y: -13px; }
-[data-pinned] .material-image img[data-object-id="welded"] { --enter-x: 18px; --enter-y: 10px; --exit-x: 16px; }
-[data-pinned] .automation-figure { --enter-x: -27px; --enter-y: 9px; }
-[data-pinned] .automation-copy { --enter-y: 8px; }
-.kontur-motion .motion-track:not([data-pinned]) .automation {
-  background: color-mix(in srgb, #0a0809, #e3e2e0 var(--flow-tone, 0%));
-}
+.header {position:sticky;top:-12px;z-index:9}
+.header-grid {transition:translate .18s ease}
+.header[data-compact]{box-shadow:0 1px 0 #85837e}
+.header[data-compact] .header-grid{translate:0 6px}
+:where(main,section,footer,nav)[id] {scroll-margin-top:var(--reading-top,78px)}
+.workshop {overflow:clip}
+.workshop-edge[data-cascade]{position:relative;height:calc(var(--bench-height) + var(--overlap));margin-bottom:calc(-1 * var(--overlap));z-index:0}
+[data-cascade] .workshop{position:sticky;top:var(--edge-top)}
+.motion-track{position:relative;z-index:1;background:var(--white)}
+.pin-keyboard-link{display:none}
+[data-pinned]{height:calc(var(--pin-height) + var(--pin-distance));overflow-anchor:none}
+[data-pinned] .motion-stage{position:sticky;top:var(--stage-top);isolation:isolate;height:var(--pin-height);overflow:clip;background:var(--white)}
+[data-pinned] :is(.catalog,.fences,.automation){position:absolute;inset:0 0 auto;background:transparent}
+[data-pinned] :is(.catalog,.fences,.automation):not([inert]){z-index:2}
 [data-pinned] [inert] { pointer-events: none; }
 [data-pinned] [inert] { user-select: none; }
 [data-pinned] .pin-keyboard-link {
@@ -198,27 +132,47 @@ img[data-object-id="drive"] { --cut-top: calc((1 - var(--reveal, 1)) * 45%); }
   text-transform: uppercase;
 }
 
-.kontur-motion :is(.action, .product-price a, .close) { transition: color .12s, background-color .12s, scale .12s; }
-.kontur-motion :is(.action, .product-price a, .close):active { scale: .975; }
-.kontur-motion .contact-dialog[open] { animation: kontur-dialog-in .16s ease-out both; }
-.kontur-motion .mobile-menu[open] nav { animation: kontur-menu-in .16s ease-out both; }
-@keyframes kontur-dialog-in {
-  from { opacity: .7; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes kontur-menu-in {
-  from { clip-path: inset(0 0 45% 0); }
-  to { clip-path: inset(0); }
-}
 
-@media (max-width: 700px) {
-  .motion-entering .hero-art picture { animation-duration: .43s; --gate-start: -9px; }
-  .motion-entering .hero-title img { animation-duration: .34s; }
-  .kontur-motion .workshop > img { transform: none; }
-  .kontur-motion .workshop::before { inset: auto 0 0; height: auto; aspect-ratio: 1.6; }
-  .automation-figure { max-height: 310px; }
-  .drive-sprites { width: min(100%, 465px); }
+.contact-dialog{opacity:0;transform:translateY(12px);transition:opacity .17s ease, transform .21s cubic-bezier(.2,.8,.2,1), display .21s allow-discrete,overlay .21s allow-discrete;overscroll-behavior:contain}
+.contact-dialog[open]{opacity:1;transform:none}
+.contact-dialog::backdrop{background:rgb(8 8 8 / 0);transition:background .19s,display .21s allow-discrete,overlay .21s allow-discrete}
+.contact-dialog[open]::backdrop{background:rgb(8 8 8 / .74)}
+@starting-style{.contact-dialog[open]{opacity:0;transform:translateY(12px)}.contact-dialog[open]::backdrop{background:rgb(8 8 8 / 0)}}
+html:has(.contact-dialog[open]){overflow:hidden}
+.action,.product-price a,.close{transition:background-color .15s,color .15s,scale .1s}
+.action:active,.close:active,.product-price a:active{scale:.973}
+@media(max-width:700px){
+ .header{top:-5px}.header[data-compact] .header-grid{translate:0 2.5px}
+ .mobile-menu::details-content{position:absolute;inset:100% 0 auto;z-index:6;clip-path:inset(0 0 100%);opacity:0;transition:clip-path .22s cubic-bezier(.2,.8,.2,1),opacity .16s,content-visibility .22s allow-discrete}
+ .mobile-menu[open]::details-content{clip-path:inset(0 0 -12px);opacity:1}
+ .mobile-menu nav{position:static}
+ .mobile-menu summary svg{transition:transform .18s}.mobile-menu[open] summary svg{transform:rotate(90deg)}
+ .automation-figure{max-height:310px}.drive-sprites{width:min(100%,465px)}
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-motion-boot="ready"] .motion-loader { display: none; animation: none; }
+@media(prefers-reduced-motion:reduce){
+ [data-motion-boot="ready"] .motion-loader {display:none;animation:none}
+ .header-grid,.mobile-menu::details-content,.mobile-menu summary svg,.contact-dialog,.contact-dialog::backdrop,.action,.close,.product-price a {transition:none!important}
 }
+.gate-planes {position:absolute;inset:0;display:grid;place-items:center;container-type:size;pointer-events:none;scale:1.12}
+.gate-film{position:relative;display:block;width:min(100cqw,calc(100cqh * var(--gate-ratio)));aspect-ratio:var(--gate-ratio)}
+.gate-carriage{transform:none}
+.hero-art[data-inspecting] .gate-carriage{transform:scale(calc(1 + var(--inspection,0)))}
+.gate-film>span,.gate-carriage>.gate-leaf{display:block;position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+[data-mechanism] picture img {visibility:hidden}
+
+.motion-switch{position:absolute;z-index:4;right:var(--gutter);top:8%;display:grid;place-items:center;min-width:42px;min-height:42px;padding:8px;color:var(--ink);background:transparent;border:1px solid #96948f}
+.motion-switch[hidden],.motion-switch .play-mark,.motion-switch[aria-pressed=true] .pause-mark{display:none}
+.motion-switch[aria-pressed=true] .play-mark{display:inline}
+.motion-switch svg{width:15px;height:15px;stroke-width:1.75}
+.motion-switch:hover,.motion-switch:focus-visible{background:var(--white)}
+
+[data-motor-running] .gate-leaf{will-change:transform;backface-visibility:hidden}
+
+.bench-ground{display:none}
+[data-pinned] .bench-ground{display:block;position:absolute;inset:0;pointer-events:none;opacity:0}
+.bench-stone{background:#e3e2e0}.bench-charcoal{background:#0a0809}
+@media(min-width:960px) and (hover:hover) and (pointer:fine){.header,[data-pinned] .motion-stage{will-change:transform}}
+
+.gate-still{display:none;position:absolute;inset:0;width:100%;height:100%}
+[data-scroll-still] .gate-still{display:block}
+[data-scroll-still] .gate-film>span{visibility:hidden}

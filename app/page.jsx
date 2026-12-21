@@ -71,6 +71,9 @@ export default function Home() {
             <Action href="#estimate">Рассчитать стоимость</Action>
             <Action href="#directions" secondary>Смотреть варианты</Action>
           </div>
+          <button type="button" className="motion-switch" aria-label="Пауза движения ворот" aria-pressed="false" title="Приостановить движение ворот" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path className="pause-mark" d="M8 5v14m8-14v14"/><path className="play-mark" d="m8 5 10 7-10 7Z"/></svg>
+          </button>
           <div className="hero-note hero-note-right" data-layer-id="right-copy">Для дома<br />и бизнеса</div>
         </div>
       </section>
@@ -81,7 +84,7 @@ export default function Home() {
         </a>)}</div>
       </nav>
 
-      <section className="workshop" data-section-id="workshop" aria-labelledby="workshop-title">
+      <div className="workshop-edge"><section className="workshop" data-section-id="workshop" aria-labelledby="workshop-title">
         <Art name="workshop" />
         <div className="shell workshop-inner"><div className="workshop-copy">
           <h2 id="workshop-title">Изготовление<br /> и монтаж</h2>
@@ -90,17 +93,19 @@ export default function Home() {
         </div></div>
       </section>
 
+      </div>
       <div className="motion-track">
       <div className="motion-stage" tabIndex={-1}>
+      <div className="bench-ground bench-stone" aria-hidden="true" /><div className="bench-ground bench-charcoal" aria-hidden="true" />
       <section id="catalog" className="catalog section-padding" data-section-id="catalog" tabIndex={-1}>
         <div className="shell">
           <div className="section-head"><h2>Ворота и калитки</h2><a href="#estimate" className="text-link">Подобрать конструкцию <Arrow /></a></div>
-          <div className="catalog-grid">{directions.slice(0, 4).map(({ id, name, detail, price }) => <article className="product" key={id}>
-            <div className="product-image"><Art name={id} /></div>
+          <div className="catalog-grid">{directions.filter(item => item.detail).map(({ id, name, detail, price, image }) => <article className="product" key={id}>
+            <div className="product-image"><Art name={image || id} /></div>
             <div className="product-copy"><h3>{name}</h3><p>{detail}</p></div>
             <div className="product-price"><span>{price}</span><a href={`#estimate?type=${id}`} aria-label={`Рассчитать стоимость — ${name}`}><Arrow diagonal /></a></div>
           </article>)}</div>
-          <div className="price-line"><span>Откатные ворота с автоматикой под ключ</span><strong>{directions[7].price}</strong><a href="#estimate?type=automatic" className="text-link">Запросить расчёт <Arrow /></a></div>
+          <div className="price-line"><span>Откатные ворота с автоматикой под ключ</span><strong>{directions.find(item => item.id === 'automatic')?.price}</strong><a href="#estimate?type=automatic" className="text-link">Запросить расчёт <Arrow /></a></div>
           <a className="pin-keyboard-link" href="#fences">Перейти к заборам и материалам</a>
         </div>
       </section>
@@ -109,11 +114,11 @@ export default function Home() {
         <div className="shell">
           <a className="pin-keyboard-link pin-keyboard-back" href="#catalog">Вернуться к воротам и калиткам</a>
           <div className="section-head"><h2>Заборы и материалы</h2><p>Заполнение определяет, насколько участок открыт для обзора.</p></div>
-          <div className="material-grid">{materials.map(({ id, title, detail }) => <article key={id}>
-            <div className="material-image"><Art name={id} /></div>
+          <div className="material-grid">{materials.map(({ id, title, detail, image }) => <article key={id}>
+            <div className="material-image"><Art name={image || id} /></div>
             <h3>{title}</h3><p>{detail}</p><a className="text-link" href={`#estimate?type=fence&material=${id}`}>Выбрать материал <Arrow /></a>
           </article>)}</div>
-          <div className="fence-prices">{directions.slice(4, 7).filter(({ id }) => id !== 'drive').map(({ id, name, price }) => <div key={id}><a href={`#estimate?type=${id}`}>{name}</a><strong>{price}</strong></div>)}</div>
+          <div className="fence-prices">{directions.filter(({ id }) => id === 'fence' || id === 'package').map(({ id, name, price }) => <div key={id}><a href={`#estimate?type=${id}`}>{name}</a><strong>{price}</strong></div>)}</div>
           <a className="pin-keyboard-link" href="#automation">Перейти к автоматике</a>
         </div>
       </section>
@@ -131,7 +136,7 @@ export default function Home() {
           </div>
           <div className="automation-copy"><h2>Автоматика<br />и сервис</h2>
             <p>Подбираем привод для новых и существующих ворот с учётом конструкции, веса полотна и частоты открывания. Подключаем, настраиваем и обслуживаем оборудование.</p>
-            <p className="automation-price"><strong>{directions[5].price}</strong><span>Ориентир на установку автоматики</span></p>
+            <p className="automation-price"><strong>{directions.find(item => item.id === 'drive')?.price}</strong><span>Ориентир на установку автоматики</span></p>
             <Action href="#estimate?intent=automation&type=drive" light>Подобрать автоматику</Action>
           </div>
         </div>
@@ -165,7 +170,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Estimate />
+      <Estimate directions={directions} materials={materials} />
 
       <section id="reviews" className="section-padding pending" data-section-id="reviews">
         <div className="shell">

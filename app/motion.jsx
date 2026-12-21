@@ -1,415 +1,83 @@
 'use client';
-
 import { useEffect } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { attachGate } from './gate-art';
+import { setupStage } from './gate-stage';
 
-const clamp = (n) => Math.min(1, Math.max(0, n));
-const range = (n, from, to) => clamp((n - from) / (to - from));
-const ease = (n) => n * n * (3 - 2 * n);
-const cssImage = (node) => getComputedStyle(node).backgroundImage.match(/^url\(["']?(.*?)["']?\)$/)?.[1];
-
-const catalogTimings = [
-  [-.074, -.010, .225, .295],
-  [-.055, .004, .238, .314],
-  [-.033, .018, .254, .328],
-  [-.018, .036, .273, .350],
-];
-const fenceTimings = [
-  [.332, .405, .563, .633],
-  [.354, .425, .586, .658],
-  [.373, .445, .608, .683],
-];
-
-function objectProgress(node, value, [inStart, inEnd, outStart, outEnd]) {
-  const entry = ease(range(value, inStart, inEnd));
-  const exit = ease(range(value, outStart, outEnd));
-  node.style.setProperty('--object-in', (1 - entry).toFixed(3));
-  node.style.setProperty('--object-out', exit.toFixed(3));
-  node.style.setProperty('--object-alpha', (entry * (1 - exit)).toFixed(3));
-}
-
-async function decode(image) {
-  await image.decode();
-  if (!image.naturalWidth) throw new Error('Empty image');
-}
-
-function decodeUrl(src) {
-  if (!src) return Promise.reject(new Error('Missing motion resource'));
-  const image = new Image();
-  image.src = src;
-  return decode(image);
-}
-
-function timeLimit(task, duration) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('Resource timeout')), duration);
-    task.then(resolve, reject).finally(() => clearTimeout(timer));
+const limit=(promise,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Decode deadline')),ms);promise.then(resolve,reject).finally(()=>clearTimeout(timer));});
+const imageAt=(src)=>{const i=new Image();i.src=src;return i.decode();};
+export function Motion(){
+ useEffect(()=>{
+  gsap.registerPlugin(ScrollTrigger);
+  const root=document.documentElement,hero=document.querySelector('.hero'),header=document.querySelector('.header'),trace=hero.querySelector('.hero-art'),word=hero.querySelector('h1'),im=trace.querySelector('img'),work=document.querySelector('.workshop'),track=document.querySelector('.motion-track'),drive=document.querySelector('.automation-figure'),menu=document.querySelector('.mobile-menu');
+  const media=gsap.matchMedia(),abort=new AbortController(),on=(n,e,f,o={})=>n.addEventListener(e,f,{...o,signal:abort.signal});
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');
+  const safeTop=()=>Math.round(header.offsetHeight-(innerWidth<=700?5:12));
+  let stage=null,alive=true,io=null,focusJob=null,initial=0,layoutFrame=0;
+  const syncHeader=()=>root.style.setProperty('--reading-top',(safeTop()+6)+'px');syncHeader();
+  const headerState=ScrollTrigger.create({trigger:'.utility',start:'bottom top',end:'max',onToggle:st=>header.toggleAttribute('data-compact',st.isActive||scrollY>45),onRefresh:()=>header.toggleAttribute('data-compact',scrollY>42)});
+  function destination(el){const pinned=stage?.navigate(el);return Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,el.id==='top'?0:pinned??(el.getBoundingClientRect().top+scrollY-safeTop()-6)));}
+  function go(el,smooth=true,focus=false){
+   if(!el)return;focusJob=null;const y=destination(el);if(focus){if(!el.hasAttribute('tabindex'))el.tabIndex=-1;focusJob={el,y};}
+   scrollTo({top:y,behavior:smooth&&!reduce.matches?'smooth':'instant'});finishFocus();
+  }
+  function finishFocus(){if(focusJob&&Math.abs(scrollY-focusJob.y)<3){const el=focusJob.el;focusJob=null;if(!el.inert)el.focus({preventScroll:true});}}
+  function restore(){const el=document.getElementById(location.hash.slice(1));if(el)go(el,false);}
+  function refresh(){if(!alive)return;cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{syncHeader();stage?.refresh();ScrollTrigger.refresh();});}
+  on(window,'scrollend',finishFocus);on(window,'scroll',()=>{if(focusJob)finishFocus();},{passive:true});
+  for(const name of ['wheel','touchstart','pointerdown'])on(window,name,()=>{focusJob=null;},{passive:true});
+  on(document,'keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();}if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))focusJob=null;});
+  on(document,'click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;
+   const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||a.hash.startsWith('#estimate?'))return;
+   const el=document.getElementById(a.hash.slice(1));if(!el)return;e.preventDefault();menu.open=false;if(location.hash!==a.hash)history.pushState(null,'',a.hash);go(el,true,true);
   });
-}
-
-export function Motion() {
-  useEffect(() => {
-    const root = document.documentElement;
-    const hero = document.querySelector('.hero');
-    const heroArt = hero.querySelector('.hero-art');
-    const motionPicture = heroArt.querySelector('picture img');
-    const heroTitle = hero.querySelector('.hero-title img');
-    const stage = document.querySelector('.motion-stage');
-    const track = stage.parentElement;
-    const catalog = stage.querySelector('#catalog');
-    const materials = stage.querySelector('#fences');
-    const automation = stage.querySelector('#automation');
-    const panels = [catalog, materials, automation];
-    const drive = automation.querySelector('.automation-figure');
-    const workshop = document.querySelector('.workshop');
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const mouse = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
-    const desktop = matchMedia('(min-width: 960px) and (min-height: 480px)');
-    const mobile = matchMedia('(max-width: 700px)');
-    const signal = new AbortController();
-    const listen = { signal: signal.signal };
-    const passive = { ...listen, passive: true };
-    const targets = [...document.querySelectorAll('.rail-item img, .product-image img, .material-image img')];
-    const catalogObjects = [...catalog.querySelectorAll('.product')];
-    const fenceObjects = [...materials.querySelectorAll('.material-grid article')];
-    const catalogTitle = catalog.querySelector('.section-head');
-    const fenceTitle = materials.querySelector('.section-head');
-    const catalogPrices = catalog.querySelector('.price-line');
-    const fencePrices = materials.querySelector('.fence-prices');
-    const driveCopy = automation.querySelector('.automation-copy');
-    let active = true;
-    let frame = 0;
-    let bootFrame = 0;
-    let bootRevision = 0;
-    let pin = null;
-    let pointerX = 0;
-    let pointerY = 0;
-    let desiredX = 0;
-    let desiredY = 0;
-    let activePanel;
-    let pendingFocus;
-    let needsLayout = true;
-    let pointerEnabled = false;
-    let playedEntrance = false;
-
-    function schedule() {
-      if (!frame && active && !document.hidden) frame = requestAnimationFrame(render);
-    }
-
-    function resetPointer() {
-      desiredX = 0;
-      desiredY = 0;
-      schedule();
-    }
-
-    function onPointer(event) {
-      if (event.pointerType !== 'mouse' || reduced.matches || root.dataset.motionBoot === 'preparing' || document.querySelector('dialog[open]')) return resetPointer();
-      const bounds = heroArt.getBoundingClientRect();
-      const x = event.clientX - (bounds.left + bounds.width / 2 - pointerX);
-      const y = event.clientY - (bounds.top + bounds.height / 2 - pointerY);
-      const radius = Math.max(75, bounds.width * .42);
-      const distance = Math.hypot(x, y);
-      const amount = 8 * (1 - ease(range(distance, 0, radius))) * ease(range(distance, 2, 22));
-      desiredX = distance > 0 ? -x / distance * amount : 0;
-      desiredY = distance > 0 ? -y / distance * amount * .45 : 0;
-      schedule();
-    }
-
-    function refreshPointer() {
-      const shouldEnable = mouse.matches && !reduced.matches;
-      if (pointerEnabled === shouldEnable) return;
-      pointerEnabled = shouldEnable;
-      if (shouldEnable) {
-        hero.addEventListener('pointermove', onPointer, passive);
-        hero.addEventListener('pointerleave', resetPointer, passive);
-      } else {
-        hero.removeEventListener('pointermove', onPointer);
-        hero.removeEventListener('pointerleave', resetPointer);
-        resetPointer();
-      }
-    }
-
-    function setPanel(panel) {
-      if (panel === activePanel) return;
-      if (panel && activePanel?.contains(document.activeElement)) {
-        panel.inert = false;
-        panel.focus({ preventScroll: true });
-      }
-      activePanel = panel;
-      for (const section of panels) section.inert = Boolean(panel && panel !== section);
-      stage.dataset.panel = panel?.id || '';
-    }
-
-    function layout() {
-      needsLayout = false;
-      const height = document.documentElement.clientHeight;
-      const width = document.documentElement.clientWidth;
-      const enabled = !reduced.matches && desktop.matches;
-      const compact = enabled && (width <= 1020 || height < (width >= 1560 ? 990 : width >= 1250 ? 870 : 750));
-      track.toggleAttribute('data-pin-compact', compact);
-      if (Number.parseInt(track.style.getPropertyValue('--pin-height')) !== height) {
-        track.style.setProperty('--pin-height', height + 'px');
-      }
-      const contentHeight = Math.ceil(Math.max(...panels.map(panel => panel.offsetHeight)));
-      if (enabled && contentHeight <= height) {
-        const distance = Math.round(height * 2.15);
-        pin = { distance };
-        track.style.setProperty('--pin-distance', distance + 'px');
-        track.style.setProperty('--pin-height', height + 'px');
-        track.dataset.pinned = '';
-      } else if (pin) {
-        pin = null;
-        delete track.dataset.pinned;
-        setPanel(null);
-      }
-    }
-
-    function render() {
-      frame = 0;
-      if (needsLayout) layout();
-      if (reduced.matches) return;
-      const height = window.visualViewport?.height || window.innerHeight;
-      const pinned = pin && track.getBoundingClientRect();
-      const progress = pinned ? -pinned.top / pin.distance : null;
-      if (pinned && pinned.bottom >= 0 && pinned.top < height + 200) {
-        const gray = ease(range(progress, .30, .41));
-        const tone = ease(range(progress, .65, .77));
-        stage.style.setProperty('--stage-gray', (gray * 100).toFixed(2) + '%');
-        stage.style.setProperty('--stage-tone', (tone * 100).toFixed(2) + '%');
-        objectProgress(catalogTitle, progress, [-.095, -.026, .258, .333]);
-        objectProgress(catalogPrices, progress, [-.01, .05, .23, .30]);
-        objectProgress(fenceTitle, progress, [.335, .395, .582, .649]);
-        objectProgress(fencePrices, progress, [.39, .454, .56, .622]);
-        objectProgress(drive, progress, [.685, .791, 2, 3]);
-        objectProgress(driveCopy, progress, [.728, .813, 2, 3]);
-        catalogObjects.forEach((unit, index) => objectProgress(unit, progress, catalogTimings[index]));
-        fenceObjects.forEach((unit, index) => objectProgress(unit, progress, fenceTimings[index]));
-        const readablePanel = progress < .225 ? catalog : progress >= .45 && progress < .56 ? materials : progress >= .81 ? automation : stage;
-        setPanel(readablePanel);
-      } else if (pinned) {
-        setPanel(progress > 0 ? automation : catalog);
-      }
-
-      const small = mobile.matches;
-      if (!pinned) {
-        const boundary = automation.getBoundingClientRect().top / height;
-        const tone = Math.sin(Math.PI * range(boundary, .92, .42));
-        automation.style.setProperty('--flow-tone', (tone * 13).toFixed(2) + '%');
-      }
-      for (const image of targets) {
-        const holder = image.parentElement;
-        const bounds = holder.getBoundingClientRect();
-        if (bounds.bottom < -40 || bounds.top > height + 40) continue;
-        const name = image.dataset.objectId;
-        const material = holder.classList.contains('material-image');
-        const catalogImage = holder.classList.contains('product-image');
-        if (pinned && (material || catalogImage)) {
-          if (material) holder.style.setProperty('--sample-light', Math.sin(Math.PI * range(progress, .43, .56)).toFixed(3));
-          continue;
-        }
-        const rail = holder.classList.contains('rail-item');
-        const variant = { sliding: [0.83, .51], swing: [.86, .59], sectional: [.77, .44], wicket: [.82, .54], profile: [.87, .60], picket: [.82, .49], welded: [.75, .43], drive: [.81, .53] }[name];
-        const [start, end] = variant;
-        const y = bounds.top + bounds.height * (rail ? .35 : .23);
-        const normal = ease(range(y / height, start, small ? Math.max(end, .57) : end));
-        image.style.setProperty('--reveal', normal.toFixed(3));
-        if (material) holder.style.setProperty('--sample-light', Math.sin(Math.PI * normal).toFixed(3));
-      }
-
-      const work = workshop.getBoundingClientRect();
-      if (work.bottom > 0 && work.top < height) {
-        const reveal = ease(range((work.top + work.height * (small ? .64 : .43)) / height, .87, .27));
-        workshop.style.setProperty('--work-travel', (small ? 0 : (1 - reveal) * 2.1).toFixed(3) + '%');
-        workshop.style.setProperty('--work-zoom', (small ? 1 : 1 + (1 - reveal) * .055).toFixed(4));
-        workshop.style.setProperty('--work-light', (Math.sin(Math.PI * reveal) * .28).toFixed(3));
-      }
-
-      if (drive.dataset.ready) {
-        const bounds = drive.getBoundingClientRect();
-        if (pinned || (bounds.bottom > 0 && bounds.top < height)) {
-          const move = pinned ? range(progress, .79, .94) : range((bounds.top + bounds.height * .45) / height, .79, .37);
-          const stroke = Math.sin(Math.PI * ease(move));
-          drive.style.setProperty('--pinion-angle', (stroke * 17).toFixed(3) + 'deg');
-          drive.style.setProperty('--rack-travel', (stroke * 1.45).toFixed(3) + '%');
-          drive.style.setProperty('--rack-rise', (stroke * -.41).toFixed(3) + '%');
-          drive.dataset.engaged = stroke > .002 ? 'moving' : 'rest';
-        }
-      }
-
-      const dx = desiredX - pointerX;
-      const dy = desiredY - pointerY;
-      if (Math.abs(dx) + Math.abs(dy) > .04) {
-        pointerX += dx * .18;
-        pointerY += dy * .18;
-        schedule();
-      } else {
-        pointerX = desiredX;
-        pointerY = desiredY;
-      }
-      heroArt.style.setProperty('--pointer-x', pointerX.toFixed(2) + 'px');
-      heroArt.style.setProperty('--pointer-y', pointerY.toFixed(2) + 'px');
-      if (pendingFocus && Math.abs(scrollY - pendingFocus.y) < 3) {
-        pendingFocus.target.focus({ preventScroll: true });
-        pendingFocus = null;
-      }
-    }
-
-    function go(target, smooth, focus = false) {
-      const targetInPin = pin && panels.includes(target);
-      const fraction = target === catalog ? .10 : target === materials ? .51 : .95;
-      const top = target.id === 'top' ? 0 : targetInPin ? track.getBoundingClientRect().top + scrollY + pin.distance * fraction :
-        target.getBoundingClientRect().top + scrollY;
-      const y = Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
-      if (focus && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      if (focus && !targetInPin) target.focus({ preventScroll: true });
-      pendingFocus = focus && targetInPin ? { target, y } : null;
-      scrollTo({ top: y, behavior: smooth && !reduced.matches ? 'smooth' : 'instant' });
-      schedule();
-    }
-
-    function onAnchor(event) {
-      const link = event.target.closest('a[href^="#"]');
-      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0 || link.hash.startsWith('#estimate?')) return;
-      const target = document.getElementById(link.hash.slice(1));
-      if (!target) return;
-      event.preventDefault();
-      const menu = link.closest('details');
-      if (menu) menu.open = false;
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-      go(target, true, true);
-    }
-
-    function restoreAnchor() {
-      const target = document.getElementById(location.hash.slice(1));
-      if (panels.includes(target)) go(target, false);
-    }
-
-    function onEstimate(event) {
-      event.preventDefault();
-      go(document.getElementById('estimate'), true);
-    }
-
-    function stopEntrance() {
-      hero.classList.remove('motion-entering');
-    }
-
-    function onScroll() {
-      if (scrollY > 50 && hero.classList.contains('motion-entering')) stopEntrance();
-      schedule();
-    }
-
-    function onInterrupt(event) {
-      if (event.type === 'keydown' && !['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) return;
-      if (pendingFocus) {
-        pendingFocus = null;
-        scrollTo({ top: scrollY, behavior: 'instant' });
-      }
-    }
-
-    function reveal(usable) {
-      if (root.dataset.motionBoot !== 'preparing') return;
-      clearTimeout(window.konturBootTimeout);
-      root.dataset.motionBoot = usable ? 'ready' : 'fallback';
-      if (!usable || reduced.matches || scrollY > 48 || playedEntrance || location.hash) return;
-      playedEntrance = true;
-      hero.classList.add('motion-entering');
-    }
-
-    async function prepareHero() {
-      if (root.dataset.motionBoot !== 'preparing') return;
-      const revision = ++bootRevision;
-      const responsive = mobile.matches;
-      const picture = decode(motionPicture).catch(async (error) => {
-        const profile = responsive ? 'mobile' : 'desktop';
-        await timeLimit(decodeUrl(`/assets/motion/hero-${profile}-backup.webp`), 1000).then(() => {
-          if (active && revision === bootRevision) hero.dataset.gateFallback = profile;
-        }, () => {});
-        throw error;
-      });
-      const critical = [picture, decode(heroTitle).catch((error) => {
-        hero.dataset.titleFallback = 'true';
-        throw error;
-      }), decode(document.querySelector('.header .wordmark img'))];
-      if (document.fonts?.load) {
-        critical.push(document.fonts.load('650 14px "Onest Variable"', 'Изготовление и монтаж').then((fonts) => {
-          if (!fonts.some((font) => font.status === 'loaded')) throw new Error('Hero font not ready');
-        }));
-      }
-      const permitted = await timeLimit(Promise.all(critical), 4300).then(() => true, () => false);
-      if (!active || revision !== bootRevision) return;
-      if (responsive !== mobile.matches) return prepareHero();
-      bootFrame = requestAnimationFrame(() => { if (active && revision === bootRevision) reveal(permitted); });
-    }
-
-    const driveObserver = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || reduced.matches) return;
-      driveObserver.disconnect();
-      drive.dataset.loading = 'true';
-      const layers = [...drive.querySelectorAll('.drive-part')].map(cssImage);
-      timeLimit(Promise.all(layers.map(decodeUrl)), 6500).then(() => {
-        if (!active) return;
-        drive.dataset.ready = 'true';
-        schedule();
-      }, () => { if (active) drive.dataset.fallback = 'true'; });
-    }, { rootMargin: '620px 0px' });
-
-    function refresh() {
-      needsLayout = true;
-      schedule();
-    }
-
-    function onPreference() {
-      root.classList.toggle('kontur-motion', !reduced.matches);
-      if (reduced.matches) stopEntrance();
-      else if (!drive.dataset.ready) driveObserver.observe(track);
-      refreshPointer();
-      refresh();
-    }
-
-    root.classList.toggle('kontur-motion', !reduced.matches);
-    const layoutObserver = new ResizeObserver(refresh);
-    for (const panel of panels) layoutObserver.observe(panel);
-    if (!reduced.matches) driveObserver.observe(track);
-    refreshPointer();
-    layout();
-    if (location.hash) requestAnimationFrame(restoreAnchor);
-    prepareHero();
-    schedule();
-    hero.addEventListener('animationend', (event) => {
-      if (event.animationName === 'kontur-gate-start') stopEntrance();
-    }, listen);
-    window.addEventListener('scroll', onScroll, passive);
-    window.addEventListener('resize', refresh, passive);
-    window.visualViewport?.addEventListener('resize', refresh, passive);
-    window.addEventListener('blur', resetPointer, listen);
-    window.addEventListener('hashchange', restoreAnchor, listen);
-    window.addEventListener('pageshow', (event) => { if (event.persisted) { stopEntrance(); refresh(); } }, listen);
-    window.addEventListener('wheel', onInterrupt, passive);
-    window.addEventListener('touchstart', onInterrupt, passive);
-    document.addEventListener('keydown', onInterrupt, listen);
-    document.addEventListener('click', onAnchor, listen);
-    document.addEventListener('kontur:estimate', onEstimate, listen);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) resetPointer();
-      else refresh();
-    }, listen);
-    reduced.addEventListener('change', onPreference, listen);
-    desktop.addEventListener('change', refresh, listen);
-    mouse.addEventListener('change', refreshPointer, listen);
-    mobile.addEventListener('change', prepareHero, listen);
-
-    return () => {
-      active = false;
-      signal.abort();
-      layoutObserver.disconnect();
-      driveObserver.disconnect();
-      cancelAnimationFrame(frame);
-      cancelAnimationFrame(bootFrame);
-      stopEntrance();
-      setPanel(null);
-      delete track.dataset.pinned;
-      delete track.dataset.pinCompact;
-      root.classList.remove('kontur-motion');
-    };
-  }, []);
-  return null;
+  on(document,'kontur:estimate',e=>{e.preventDefault();go(document.getElementById('estimate'));});
+  on(window,'hashchange',restore);on(window,'pageshow',e=>{if(e.persisted){refresh();restore();}});on(window,'resize',syncHeader,{passive:true});
+  const releaseGate=attachGate(im,gsap);
+  // Load near-field optics, not the whole catalogue. A failed layer keeps the real still.
+  io=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting||reduce.matches||drive.dataset.loading)return;
+   drive.dataset.loading='true';const urls=[...drive.querySelectorAll('.drive-part')].map(e=>getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]).filter(Boolean);
+   limit(urls.length===3?Promise.all(urls.map(imageAt)):Promise.reject(),4500).then(()=>{if(alive)drive.dataset.ready='true';},()=>{if(alive)drive.dataset.fallback='true';});
+  },{rootMargin:'620px 0px'});io.observe(drive);
+  media.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 960px) and (hover: hover) and (pointer: fine)',all:'all'},ctx=>{
+   const {motion,desktop}=ctx.conditions;root.classList.toggle('kontur-motion',motion);if(!motion)return;
+   const sig=new AbortController(),bind=(n,e,f)=>n.addEventListener(e,f,{signal:sig.signal,passive:true});
+   const rig=setupStage(gsap,ScrollTrigger,track,safeTop,()=>desktop);stage=rig;io.unobserve(drive);io.observe(drive);
+   const img=work.querySelector('img');gsap.fromTo(img,{scale:desktop?1.09:1.04,xPercent:desktop?2.8:0,transformOrigin:'62% 56%'},{scale:1,xPercent:0,ease:'none',scrollTrigger:{trigger:work,start:'top 89%',end:'center 39%',scrub:true}});
+   if(desktop){
+    const shiftX=gsap.quickTo(trace,'x',{duration:.32,ease:'power2.out'}),shiftY=gsap.quickTo(trace,'y',{duration:.32,ease:'power2.out'}),depth=gsap.quickTo(word,'x',{duration:.40,ease:'power2.out'}),inspection=gsap.quickTo(trace,'--inspection',{duration:.35,ease:'power2.out'});
+    let bounds=hero.getBoundingClientRect(),clearInspect=0;const reset=()=>{shiftX(0);shiftY(0);depth(0);inspection(0);clearTimeout(clearInspect);clearInspect=setTimeout(()=>delete trace.dataset.inspecting,400);};
+    sig.signal.addEventListener('abort',()=>{clearTimeout(clearInspect);delete trace.dataset.inspecting;},{once:true});
+    bind(hero,'pointerenter',()=>{bounds=hero.getBoundingClientRect();});
+    bind(hero,'pointermove',e=>{if(e.pointerType!=='mouse'||!fine.matches)return reset();if(trace.hasAttribute('data-scroll-still'))return;clearTimeout(clearInspect);trace.dataset.inspecting='';
+      const x=Math.max(-1,Math.min(1,(e.clientX/bounds.width-.5)*2)),y=Math.max(-1,Math.min(1,((e.clientY-bounds.top)/bounds.height-.5)*2));shiftX(-x*16);shiftY(-y*5);depth(x*6);inspection(x*.014);
+    });bind(hero,'pointerleave',reset);bind(window,'blur',reset);
+    document.querySelectorAll('.rail-item,.product,.material-grid article,.action,.text-link,.header-estimate,.channels a').forEach(el=>{
+     const image=el.querySelector('img'),arrow=el.matches('.product')?el.querySelector('.product-price svg'):el.querySelector('svg,:scope>span:last-child');
+     if(!image&&!arrow)return;const t=gsap.timeline({paused:true,defaults:{duration:.22,ease:'power2.out'}});
+     if(image){
+      const kind=image.dataset.objectId, moves={sliding:{xPercent:5},swing:{rotationY:-6,transformPerspective:650,scale:1.032},sectional:{yPercent:-5},wicket:{rotationY:5,transformPerspective:650},drive:{xPercent:2,scale:1.045},profile:{scale:1.045,xPercent:-1},picket:{scale:1.055},welded:{scale:1.04,xPercent:1.5}};
+      t.to(image,{...(moves[kind]||{scale:1.035}),transformOrigin:kind==='swing'?'15% 50%':'50% 68%'},0);
+     }if(arrow)t.to(arrow,{x:el.classList.contains('rail-item')?8:3,y:el.classList.contains('rail-item')?0:-2},0);
+     const state=()=>el.matches(':hover,:focus-within')?t.play():t.reverse();
+     bind(el,'pointerenter',e=>{if(e.pointerType==='mouse')t.play();});bind(el,'pointerleave',()=>{if(!el.matches(':focus-within'))t.reverse();});bind(el,'focusin',()=>t.play());bind(el,'focusout',()=>queueMicrotask(state));
+    });
+   }
+   return()=>{sig.abort();const active=rig.pin,read=active&&active.progress>.001&&active.progress<.999?track.querySelector('.motion-stage').dataset.panel:null;
+    rig.destroy();if(stage===rig)stage=null;root.classList.remove('kontur-motion');if(read&&reduce.matches)document.getElementById(read)?.scrollIntoView({behavior:'instant'});};
+  });
+  // Only actual startup requirements hold the branded cover. A late/broken image never blocks use.
+  async function ready(){
+    const profile=im.currentSrc.includes('mobile')||innerWidth<=700?'mobile':'desktop';
+    const imageReady=im.decode().catch(async err=>{try{await limit(imageAt('/assets/motion/hero-'+profile+'-backup.webp'),850);if(alive)hero.dataset.gateFallback=profile;}catch{}throw err;});
+    const required=[imageReady,word.querySelector('img').decode().catch(err=>{if(alive)hero.dataset.titleFallback='true';throw err;}),header.querySelector('.wordmark img').decode(),document.fonts.load('650 14px "Onest Variable"','Изготовление и монтаж').then(f=>{if(!f.length)throw Error('Missing local typeface');})];
+    const ok=await limit(Promise.all(required),4100).then(()=>true,()=>false);if(!alive)return;
+    clearTimeout(window.konturBootTimeout);if(root.dataset.motionBoot==='preparing')root.dataset.motionBoot=ok?'ready':'fallback';
+    if(ok&&!reduce.matches&&!location.hash&&scrollY<40)gsap.fromTo(word.querySelector('img'),{clipPath:'inset(0 39% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.40,ease:'power2.out',clearProps:'clipPath'});
+    refresh();if(location.hash.startsWith('#estimate?'))go(document.getElementById('estimate'),false);else if(location.hash)restore();
+  }
+  ready();initial=requestAnimationFrame(restore);
+  return()=>{alive=false;cancelAnimationFrame(initial);cancelAnimationFrame(layoutFrame);abort.abort();io.disconnect();releaseGate();media.revert();headerState.kill();delete header.dataset.compact;root.classList.remove('kontur-motion');root.style.removeProperty('--reading-top');};
+ },[]);return null;
 }

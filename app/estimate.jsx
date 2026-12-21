@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { contacts, directions, intents, materials } from './data';
+import { contacts, intents } from './data';
 
-export function Estimate() {
+export function Estimate({ directions, materials }) {
   const [intent, setIntent] = useState('estimate');
   const [type, setType] = useState('');
   const [material, setMaterial] = useState('');
@@ -50,7 +50,7 @@ export function Estimate() {
       document.removeEventListener('click', onNavigate);
       window.removeEventListener('hashchange', onHashChange);
     };
-  }, []);
+  }, [directions, materials]);
 
   const product = directions.find(({ id }) => id === type);
   const isFence = type === 'fence' || type === 'package';
@@ -101,7 +101,7 @@ export function Estimate() {
         <p>Выберите задачу и укажите размеры, если они известны. Точную смету можно составить после замера и выбора комплектации.</p>
         <div className="estimate-range" aria-live="polite">
           <span>{product ? product.name : 'Ориентир для откатных ворот'}</span>
-          <strong>{product?.price || directions[0].price}</strong>
+          <strong>{product?.price || directions.find(item => item.id === 'sliding')?.price || 'Уточняется при расчёте'}</strong>
         </div>
       </div>
       <form className="estimate-form" onSubmit={prepareRequest}>

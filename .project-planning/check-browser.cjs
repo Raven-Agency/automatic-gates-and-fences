@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const { spawn } = require('node:child_process');
 const { chromium } = require('playwright-core');
 
-const out = '.project-planning/evidence/';
+const out = (process.env.KONTUR_QA_OUT || '.project-planning/evidence') + '/';
 let origin;
 const sizes = [[1920,1080],[1440,900],[1024,768],[768,1024],[430,932],[390,844],[360,740],[1366,768],[1280,720]];
 
@@ -38,7 +38,7 @@ async function checkForm(page, mobile) {
   assert.ok(decodeURIComponent(await dialog.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).includes('Уточнить автоматику'));
   assert.ok((await dialog.getByRole('link', { name: /Telegram/ }).getAttribute('href')).includes('79999999999'));
   assert.equal(await dialog.getByRole('link', { name: /MAX/ }).getAttribute('href'), 'https://max.ru/');
-  await page.screenshot({ path: out + (mobile ? 'dialog-mobile.png' : 'dialog-desktop.png') });
+  if(!process.env.QA_LIGHT) await page.screenshot({ path: out + (mobile ? 'dialog-mobile.png' : 'dialog-desktop.png') });
   await dialog.getByRole('button', { name: 'Скопировать заявку' }).click();
   await page.getByText('Заявка скопирована.', { exact: true }).waitFor();
   assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'), summary);
@@ -120,6 +120,7 @@ async function performance(browser, mobile) {
 }
 
 async function main() {
+  await fs.mkdir(out,{recursive:true});
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
   let browser;
   try {
@@ -166,14 +167,14 @@ async function main() {
       });
       assert.ok(geometry.ctaBottom <= height && geometry.heroBottom <= height && !geometry.overflow, key + ' ' + JSON.stringify(geometry));
       assert.ok(geometry.heroSource.endsWith(mobile ? 'hero-mobile-unified.webp' : 'hero-desktop-unified.webp'));
-      await page.screenshot({ path: out + 'hero-' + key + '.png' });
+      if(!process.env.QA_LIGHT) await page.screenshot({ path: out + 'hero-' + key + '.png' });
       if (index < 7) {
         for (const section of await page.locator('[data-section-id]:visible').all()) await section.scrollIntoViewIfNeeded();
         await page.evaluate(async () => {
           await Promise.all([...document.images].filter(img => img.getClientRects().length).map(img => img.decode()));
           scrollTo(0, 0);
         });
-        await page.screenshot({ path: out + 'page-' + key + '.png', fullPage: true });
+        if(!process.env.QA_LIGHT) await page.screenshot({ path: out + 'page-' + key + '.png', fullPage: true });
       }
       if (width === 390 || width === 1440) {
         await checkForm(page, mobile);

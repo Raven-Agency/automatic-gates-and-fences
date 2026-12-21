@@ -1,7 +1,6 @@
 import '@fontsource-variable/onest';
 import './styles.css';
 import './motion.css';
-import Script from 'next/script';
 
 export const metadata = {
   title: 'КОНТУР — ворота, заборы и автоматика',
@@ -9,8 +8,8 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }) {
-  return <html lang="ru" suppressHydrationWarning><body>
-    <Script id="kontur-motion-boot" strategy="beforeInteractive">{`
+  return <html lang="ru" suppressHydrationWarning><head>
+    <script id="kontur-motion-boot" dangerouslySetInnerHTML={{__html:`
       if (location.pathname === '/' && !location.hash) {
         document.documentElement.dataset.motionBoot = 'preparing';
         window.konturBootTimeout = setTimeout(() => {
@@ -19,7 +18,8 @@ export default function RootLayout({ children }) {
           }
         }, 5200);
       }
-    `}</Script>
+    `}} />
+  </head><body>
     {children}
   </body></html>;
 }
