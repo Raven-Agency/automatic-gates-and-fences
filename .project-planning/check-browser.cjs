@@ -178,7 +178,14 @@ async function main() {
       }
       if (width === 390 || width === 1440) {
         await checkForm(page, mobile);
+        // A typing/navigation event in the same live document is different
+        // from a brand-new direct URL. Chromium goto can reuse the old document
+        // after router history writes without delivering the expected hash event.
+        await page.evaluate(() => { location.hash = 'estimate?type=swing'; });
+        await page.waitForFunction(() => document.querySelectorAll('.estimate-form select')[1]?.value === 'swing');
+        await page.goto('about:blank');
         await page.goto(origin + '/#estimate?type=sectional');
+        await page.waitForFunction(() => document.querySelectorAll('.estimate-form select')[1]?.value === 'sectional');
         assert.equal(await page.locator('.estimate-form').getByLabel('Вид работ').inputValue(), 'sectional');
       }
       assert.deepEqual(errors, [], key);

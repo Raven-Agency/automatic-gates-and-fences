@@ -20,5 +20,23 @@
   ],
   "profiles": {"eligible": "Width ≥960, real fine pointer + hover, no reduced-motion, more than 565 px AFTER the sticky header, and every panel fits. A hybrid's touch-point count alone does not disqualify it.", "other": "Natural vertical flow: no arena, spacer, or capture; local gate/rail/material/motor motions.", "reduced": "Immediately legible content, no workbench, no autonomous, pointer, or scrubbed motion."},
   "readiness": "Decode currentSrc, wordmark, title and required local Onest glyphs. Guard against failure by deadline; no minimum wait. Decode drive sprites near entry.",
-  "verification": {"production": "npm run build; npm run qa:browser; npm run qa:motion", "observed": {"motionProfiles": 13, "siteProfiles": 9, "prominentHoverChecks": 22, "fixtureCounts": [0,1,4,5,15], "intermediateHandoffSamplesPerEligibleProfile": 15, "menuAndDialogIntermediateFrames": true, "directHashAndHistory": true, "hybridAndPortraitLandscape": true, "noRealContact": true}, "limitations": "Browser emulation is not a physical device or field-performance measurement. No real messages or deployment."}
+  "verification": {"production": "npm run build; npm run qa:browser; npm run qa:motion", "observed": {"motionProfiles": 13, "siteProfiles": 9, "prominentHoverChecks": 22, "fixtureCounts": [0,1,4,5,15], "intermediateHandoffSamplesPerEligibleProfile": 15, "menuAndDialogIntermediateFrames": true, "directHashAndHistory": true, "hybridAndPortraitLandscape": true, "noRealContact": true}, "limitations": "Browser emulation is not a physical device or field-performance measurement. No real messages or deployment."},
+  "performance": {
+    "version": "Next.js Performance v1.0",
+    "baseline": "632dc0f9c685e8ab427b20b422000746feab353c",
+    "critical": [
+      "target hero picture source",
+      "wordmark and approved lettering",
+      "existing Onest font family",
+      "GSAP core hero and retained controls"
+    ],
+    "deferred": {
+      "source": "app/motion.jsx + app/gate-stage.js",
+      "runtime": "existing GSAP ScrollTrigger and workbench mount after hero readiness, or immediately on a direct anchor / early scroll",
+      "geometry": "same stage, thresholds, subject lengths, stepping and motion states",
+      "navigation": "anchors stay native and actionable; approved wide anchor resolves to the same pinned hold as soon as the stage is ready",
+      "reduced": "no stage runtime needed; normal native flow and stationary artwork"
+    },
+    "delivery": "Same Turbopack App Router production, immutable chunk paths and unchanged local fonts and assets; no CDN, service, content substitution or tracking."
+  }
 }

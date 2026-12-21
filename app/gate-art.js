@@ -26,6 +26,8 @@ function movingTexture(el,image,m,art) {
 // one small cached reading surface. The independent physical layers resume in place.
 function holdDrawing(film,image,m,near,parts,carriage) {
  const [w,h]=m.box, bounds=film.getBoundingClientRect();if(!bounds.width||!bounds.height)return false;
+ const fw=film.offsetWidth,fh=film.offsetHeight;
+ const a=new DOMMatrix(getComputedStyle(parts[1]).transform),b=new DOMMatrix(getComputedStyle(carriage).transform);
  let snap=film.querySelector('canvas.gate-still');if(!snap){snap=document.createElement('canvas');snap.className='gate-still';film.append(snap);}
  const density=Math.min(1.35,devicePixelRatio);const sw=Math.min(image.naturalWidth,Math.ceil(bounds.width*density)),sh=Math.round(sw*h/w);
  if(snap.width!==sw||snap.height!==sh){snap.width=sw;snap.height=sh;}
@@ -33,10 +35,9 @@ function holdDrawing(film,image,m,near,parts,carriage) {
  const clip=(v)=>{ctx.beginPath();v.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.clip();};
  ctx.setTransform(sw/w,0,0,sh/h,0,0);ctx.clearRect(0,0,w,h);ctx.drawImage(image,0,0,w,h);
  ctx.save();clip(m.leaf);ctx.clearRect(0,0,w,h);ctx.restore();
- const a=new DOMMatrix(getComputedStyle(parts[1]).transform),b=new DOMMatrix(getComputedStyle(carriage).transform);
  const [ox,oy]=m.origin.split(' ').map(parseFloat),px=ox*w/100,py=oy*h/100;
  ctx.save();ctx.translate(px,py);ctx.scale(b.a,b.d);ctx.translate(-px,-py);
- ctx.translate(a.e*w/film.offsetWidth,a.f*h/film.offsetHeight);ctx.translate(px,py);ctx.scale(a.a,a.d);ctx.translate(-px,-py);
+ ctx.translate(a.e*w/fw,a.f*h/fh);ctx.translate(px,py);ctx.scale(a.a,a.d);ctx.translate(-px,-py);
  clip(m.leaf);ctx.drawImage(image,0,0,w,h);ctx.restore();
  ctx.save();clip(near);ctx.drawImage(image,0,0,w,h);ctx.restore();return true;
 }

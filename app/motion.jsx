@@ -1,33 +1,39 @@
 'use client';
 import { useEffect } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { attachGate } from './gate-art';
-import { setupStage } from './gate-stage';
 
 const limit=(promise,ms)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Decode deadline')),ms);promise.then(resolve,reject).finally(()=>clearTimeout(timer));});
 const imageAt=(src)=>{const i=new Image();i.src=src;return i.decode();};
 export function Motion(){
  useEffect(()=>{
-  gsap.registerPlugin(ScrollTrigger);
   const root=document.documentElement,hero=document.querySelector('.hero'),header=document.querySelector('.header'),trace=hero.querySelector('.hero-art'),word=hero.querySelector('h1'),im=trace.querySelector('img'),work=document.querySelector('.workshop'),track=document.querySelector('.motion-track'),drive=document.querySelector('.automation-figure'),menu=document.querySelector('.mobile-menu');
   const media=gsap.matchMedia(),abort=new AbortController(),on=(n,e,f,o={})=>n.addEventListener(e,f,{...o,signal:abort.signal});
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');
   const safeTop=()=>Math.round(header.offsetHeight-(innerWidth<=700?5:12));
-  let stage=null,alive=true,io=null,focusJob=null,initial=0,layoutFrame=0;
-  const syncHeader=()=>root.style.setProperty('--reading-top',(safeTop()+6)+'px');syncHeader();
-  const headerState=ScrollTrigger.create({trigger:'.utility',start:'bottom top',end:'max',onToggle:st=>header.toggleAttribute('data-compact',st.isActive||scrollY>45),onRefresh:()=>header.toggleAttribute('data-compact',scrollY>42)});
+  const utility=document.querySelector('.utility');
+  const pinTargets=new Set(['catalog','fences','automation']);
+  let stage=null,alive=true,io=null,focusJob=null,pinJob=null,initial=0,layoutFrame=0;
+  let ScrollTrigger=null,stageRequest=null,wakeStage=null,headerEdge=0;
+  const loadStage=()=>stageRequest??=Promise.all([import('gsap/ScrollTrigger'),import('./gate-stage')]);
+  // The utility's bottom is the same threshold previously used by ScrollTrigger.
+  // Measuring at setup/resize keeps the persistent header available without the stage chunk.
+  const compact=()=>header.toggleAttribute('data-compact',scrollY>45||(scrollY>0&&scrollY>=headerEdge));
+  const syncHeader=()=>{root.style.setProperty('--reading-top',(safeTop()+6)+'px');headerEdge=utility.getBoundingClientRect().bottom+scrollY;compact();};syncHeader();
   function destination(el){const pinned=stage?.navigate(el);return Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,el.id==='top'?0:pinned??(el.getBoundingClientRect().top+scrollY-safeTop()-6)));}
   function go(el,smooth=true,focus=false){
-   if(!el)return;focusJob=null;const y=destination(el);if(focus){if(!el.hasAttribute('tabindex'))el.tabIndex=-1;focusJob={el,y};}
+   if(!el)return;focusJob=null;
+   if(!stage&&pinTargets.has(el.id)&&fine.matches&&!reduce.matches&&innerWidth>=960){pinJob={el,focus};wakeStage?.();}
+   else pinJob=null;
+   const y=destination(el);if(focus){if(!el.hasAttribute('tabindex'))el.tabIndex=-1;focusJob={el,y};}
    scrollTo({top:y,behavior:smooth&&!reduce.matches?'smooth':'instant'});finishFocus();
   }
   function finishFocus(){if(focusJob&&Math.abs(scrollY-focusJob.y)<3){const el=focusJob.el;focusJob=null;if(!el.inert)el.focus({preventScroll:true});}}
   function restore(){const el=document.getElementById(location.hash.slice(1));if(el)go(el,false);}
-  function refresh(){if(!alive)return;cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{syncHeader();stage?.refresh();ScrollTrigger.refresh();});}
-  on(window,'scrollend',finishFocus);on(window,'scroll',()=>{if(focusJob)finishFocus();},{passive:true});
-  for(const name of ['wheel','touchstart','pointerdown'])on(window,name,()=>{focusJob=null;},{passive:true});
-  on(document,'keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();}if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))focusJob=null;});
+  function refresh(){if(!alive)return;cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(()=>{syncHeader();stage?.refresh();ScrollTrigger?.refresh();});}
+  on(window,'scrollend',finishFocus);on(window,'scroll',()=>{compact();if(focusJob)finishFocus();if(scrollY>32)wakeStage?.();},{passive:true});
+  for(const name of ['wheel','touchstart','pointerdown'])on(window,name,()=>{focusJob=null;pinJob=null;},{passive:true});
+  on(document,'keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus();}if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){focusJob=null;pinJob=null;}});
   on(document,'click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;
    const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||a.hash.startsWith('#estimate?'))return;
    const el=document.getElementById(a.hash.slice(1));if(!el)return;e.preventDefault();menu.open=false;if(location.hash!==a.hash)history.pushState(null,'',a.hash);go(el,true,true);
@@ -43,8 +49,23 @@ export function Motion(){
   media.add({motion:'(prefers-reduced-motion: no-preference)',desktop:'(min-width: 960px) and (hover: hover) and (pointer: fine)',all:'all'},ctx=>{
    const {motion,desktop}=ctx.conditions;root.classList.toggle('kontur-motion',motion);if(!motion)return;
    const sig=new AbortController(),bind=(n,e,f)=>n.addEventListener(e,f,{signal:sig.signal,passive:true});
-   const rig=setupStage(gsap,ScrollTrigger,track,safeTop,()=>desktop);stage=rig;io.unobserve(drive);io.observe(drive);
-   const img=work.querySelector('img');gsap.fromTo(img,{scale:desktop?1.09:1.04,xPercent:desktop?2.8:0,transformOrigin:'62% 56%'},{scale:1,xPercent:0,ease:'none',scrollTrigger:{trigger:work,start:'top 89%',end:'center 39%',scrub:true}});
+   let rig=null,stageScope=null,started=false;
+   const start=()=>{
+    if(started||sig.signal.aborted)return;started=true;
+    void loadStage().then(([plugin,bench])=>{
+     if(!alive||sig.signal.aborted)return;
+     ScrollTrigger=plugin.ScrollTrigger;gsap.registerPlugin(ScrollTrigger);
+     rig=bench.setupStage(gsap,ScrollTrigger,track,safeTop,()=>desktop);stage=rig;
+     stageScope=gsap.context(()=>{
+      const img=work.querySelector('img');gsap.fromTo(img,{scale:desktop?1.09:1.04,xPercent:desktop?2.8:0,transformOrigin:'62% 56%'},{scale:1,xPercent:0,ease:'none',scrollTrigger:{trigger:work,start:'top 89%',end:'center 39%',scrub:true}});
+     },work);
+     if(pinJob){const {el,focus}=pinJob;go(el,false,focus);}
+    }).catch(()=>{/* Native flow and the actual controls remain available. */});
+   };
+   wakeStage=start;io.unobserve(drive);io.observe(drive);
+   // Direct entry and early scroll fetch the stage immediately; otherwise let
+   // the actual critical artwork and fonts settle without competing for the connection.
+   if(location.hash||scrollY>0||root.dataset.motionBoot!=='preparing')start();
    if(desktop){
     const shiftX=gsap.quickTo(trace,'x',{duration:.32,ease:'power2.out'}),shiftY=gsap.quickTo(trace,'y',{duration:.32,ease:'power2.out'}),depth=gsap.quickTo(word,'x',{duration:.40,ease:'power2.out'}),inspection=gsap.quickTo(trace,'--inspection',{duration:.35,ease:'power2.out'});
     let bounds=hero.getBoundingClientRect(),clearInspect=0;const reset=()=>{shiftX(0);shiftY(0);depth(0);inspection(0);clearTimeout(clearInspect);clearInspect=setTimeout(()=>delete trace.dataset.inspecting,400);};
@@ -64,8 +85,8 @@ export function Motion(){
      bind(el,'pointerenter',e=>{if(e.pointerType==='mouse')t.play();});bind(el,'pointerleave',()=>{if(!el.matches(':focus-within'))t.reverse();});bind(el,'focusin',()=>t.play());bind(el,'focusout',()=>queueMicrotask(state));
     });
    }
-   return()=>{sig.abort();const active=rig.pin,read=active&&active.progress>.001&&active.progress<.999?track.querySelector('.motion-stage').dataset.panel:null;
-    rig.destroy();if(stage===rig)stage=null;root.classList.remove('kontur-motion');if(read&&reduce.matches)document.getElementById(read)?.scrollIntoView({behavior:'instant'});};
+   return()=>{sig.abort();const active=rig?.pin,read=active&&active.progress>.001&&active.progress<.999?track.querySelector('.motion-stage').dataset.panel:null;
+    if(wakeStage===start)wakeStage=null;stageScope?.revert();rig?.destroy();if(stage===rig)stage=null;root.classList.remove('kontur-motion');if(read&&reduce.matches)document.getElementById(read)?.scrollIntoView({behavior:'instant'});};
   });
   // Only actual startup requirements hold the branded cover. A late/broken image never blocks use.
   async function ready(){
@@ -75,9 +96,9 @@ export function Motion(){
     const ok=await limit(Promise.all(required),4100).then(()=>true,()=>false);if(!alive)return;
     clearTimeout(window.konturBootTimeout);if(root.dataset.motionBoot==='preparing')root.dataset.motionBoot=ok?'ready':'fallback';
     if(ok&&!reduce.matches&&!location.hash&&scrollY<40)gsap.fromTo(word.querySelector('img'),{clipPath:'inset(0 39% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.40,ease:'power2.out',clearProps:'clipPath'});
-    refresh();if(location.hash.startsWith('#estimate?'))go(document.getElementById('estimate'),false);else if(location.hash)restore();
+    wakeStage?.();refresh();if(location.hash.startsWith('#estimate?'))go(document.getElementById('estimate'),false);else if(location.hash)restore();
   }
   ready();initial=requestAnimationFrame(restore);
-  return()=>{alive=false;cancelAnimationFrame(initial);cancelAnimationFrame(layoutFrame);abort.abort();io.disconnect();releaseGate();media.revert();headerState.kill();delete header.dataset.compact;root.classList.remove('kontur-motion');root.style.removeProperty('--reading-top');};
+  return()=>{alive=false;cancelAnimationFrame(initial);cancelAnimationFrame(layoutFrame);abort.abort();io.disconnect();releaseGate();media.revert();delete header.dataset.compact;root.classList.remove('kontur-motion');root.style.removeProperty('--reading-top');};
  },[]);return null;
 }
