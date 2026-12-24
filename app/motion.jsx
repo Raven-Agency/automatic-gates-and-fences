@@ -40,7 +40,10 @@ export function Motion(){
   });
   on(document,'kontur:estimate',e=>{e.preventDefault();go(document.getElementById('estimate'));});
   on(window,'hashchange',restore);on(window,'pageshow',e=>{if(e.persisted){refresh();restore();}});on(window,'resize',syncHeader,{passive:true});
-  const releaseGate=attachGate(im,gsap);
+  let releaseGate=()=>{};
+  if(trace.dataset.heroScene === 'sectional-v1') {
+    import('./sectional-art').then(({attachSectional})=>{if(alive)releaseGate=attachSectional(im,gsap);}).catch(()=>{/* Closed illustrative frame remains usable. */});
+  } else releaseGate=attachGate(im,gsap);
   // Load near-field optics, not the whole catalogue. A failed layer keeps the real still.
   io=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting||reduce.matches||drive.dataset.loading)return;
    drive.dataset.loading='true';const urls=[...drive.querySelectorAll('.drive-part')].map(e=>getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]).filter(Boolean);
@@ -91,7 +94,7 @@ export function Motion(){
   // Only actual startup requirements hold the branded cover. A late/broken image never blocks use.
   async function ready(){
     const profile=im.currentSrc.includes('mobile')||innerWidth<=700?'mobile':'desktop';
-    const imageReady=im.decode().catch(async err=>{try{await limit(imageAt('/assets/motion/hero-'+profile+'-backup.webp'),850);if(alive)hero.dataset.gateFallback=profile;}catch{}throw err;});
+    const imageReady=im.decode().catch(async err=>{if(trace.dataset.heroScene==='sectional-v1')throw err;try{await limit(imageAt('/assets/motion/hero-'+profile+'-backup.webp'),850);if(alive)hero.dataset.gateFallback=profile;}catch{}throw err;});
     const required=[imageReady,word.querySelector('img').decode().catch(err=>{if(alive)hero.dataset.titleFallback='true';throw err;}),(header.querySelector('.wordmark img')?.decode() || document.fonts.ready),document.fonts.load('650 14px "Onest Variable"','Изготовление и монтаж').then(f=>{if(!f.length)throw Error('Missing local typeface');})];
     const ok=await limit(Promise.all(required),4100).then(()=>true,()=>false);if(!alive)return;
     clearTimeout(window.konturBootTimeout);if(root.dataset.motionBoot==='preparing')root.dataset.motionBoot=ok?'ready':'fallback';

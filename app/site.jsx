@@ -74,11 +74,14 @@ export function Site({ profile = null }) {
         <div className="hero-scene">
           <div className="hero-note hero-note-left" data-layer-id="left-copy">{profile ? <>{profile.left[0]}<br />{profile.left[1]}</> : <>Изготовление<br />и монтаж</>}</div>
           <h1 id="hero-title" className="hero-title"><span className="visually-hidden">{profile?.hero || "Ворота"}</span><img src={profile ? "/assets/"+profile.heroAsset+".svg" : "/assets/vorota.svg"} alt="" width="900" height="175" fetchPriority="high" /></h1>
-          <div className="hero-art" data-layer-id="foreground">
-            <picture data-object-id="driveway-gate">
+          <div className="hero-art" data-layer-id="foreground" data-hero-scene={profile?.heroScene}>
+            {profile?.heroScene === 'sectional-v1' ? <picture data-object-id="sectional-gate">
+              <img src="/assets/sectional-hero-closed.webp" alt="" width="1280" height="854" fetchPriority="high" draggable="false" />
+            </picture> : <picture data-object-id="driveway-gate">
               <source media="(max-width: 700px)" srcSet="/assets/motion/hero-mobile-unified.webp" width="760" height="570" />
               <img src="/assets/motion/hero-desktop-unified.webp" alt="" width="1440" height="960" fetchPriority="high" draggable="false" />
-            </picture>
+            </picture>}
+            {profile?.heroAccessory === 'garden-bed' && <div className="hero-garden-context" aria-hidden="true"><img src="/assets/garden-bed.webp" alt="" draggable="false" /></div>}
           </div>
           <div className="hero-actions" data-layer-id="actions">
             <Action href="#estimate">{profile?.primary || "Рассчитать стоимость"}</Action>
@@ -87,7 +90,7 @@ export function Site({ profile = null }) {
           <button type="button" className="motion-switch" aria-label="Пауза движения ворот" aria-pressed="false" title="Приостановить движение ворот" hidden>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path className="pause-mark" d="M8 5v14m8-14v14"/><path className="play-mark" d="m8 5 10 7-10 7Z"/></svg>
           </button>
-          <div className="hero-note hero-note-right" data-layer-id="right-copy">{profile ? <>Условный<br />пример въезда</> : <>Для дома<br />и бизнеса</>}</div>
+          <div className="hero-note hero-note-right" data-layer-id="right-copy">{profile?.heroContext ? <>{profile.heroContext[0]}<br />{profile.heroContext[1]}</> : profile ? <>Условный<br />пример въезда</> : <>Для дома<br />и бизнеса</>}</div>
         </div>
       </section>
 
@@ -98,7 +101,7 @@ export function Site({ profile = null }) {
       </nav>
 
       <div className="workshop-edge"><section className="workshop" data-section-id="workshop" aria-labelledby="workshop-title">
-        <Art name="workshop" />
+        <Art name={profile?.workshopAsset || "workshop"} />
         <div className="shell workshop-inner"><div className="workshop-copy">
           <h2 id="workshop-title">{profile ? profile.intro : <>Изготовление<br /> и монтаж</>}</h2>
           <p>{profile?.description || "Замеряем участок, изготавливаем конструкцию, монтируем и настраиваем автоматику."}</p>{profile && <p className="client-disclosure">Независимый демонстрационный макет. Изображения условные, не фотографии объектов организации.</p>}
@@ -133,15 +136,15 @@ export function Site({ profile = null }) {
             <h3>{title}{profile && illustrative ? " *" : ""}</h3><p>{detail}</p><a className="text-link" href={`#estimate?type=fence&material=${id}`}>{profile && ["drive","remote"].includes(profile.mode) ? "Уточнить тип полотна" : "Выбрать материал"} <Arrow /></a>
           </article>)}</div>
           <div className="fence-prices">{directions.filter(({ id }) => fenceRows.includes(id)).map(({ id, name, price, illustrative }) => <div key={id}><a href={`#estimate?type=${id}`}>{label({name,illustrative})}</a><strong>{displayPrice({price})}</strong></div>)}</div>
-          {profile && <p className="client-disclosure">* — условный образец, не подтверждённый организацией; рисунок материала показан схематически.</p>}<a className="pin-keyboard-link" href="#automation">Перейти к автоматике</a>
+          {profile && <p className="client-disclosure">* — условный образец, не подтверждённый организацией; рисунок материала показан схематически.</p>}<a className="pin-keyboard-link" href="#automation">{profile?.heroAccessory ? "Перейти к контексту участка" : "Перейти к автоматике"}</a>
         </div>
       </section>
 
       <section id="automation" className="automation" data-section-id="automation" tabIndex={-1}>
         <div className="shell automation-grid">
           <a className="pin-keyboard-link" href="#fences">Вернуться к материалам</a>
-          <div className="automation-figure" data-layer-id="drive-assembly">
-            <Art name="drive" />
+          <div className="automation-figure" data-layer-id="drive-assembly" data-assembly-scene={profile?.automationScene}>
+            <Art name={profile?.automationScene === 'sectional-v1' ? 'sectional-garage' : 'drive'} />
             <div className="drive-sprites" aria-hidden="true">
               <div className="drive-part drive-gate" data-object-id="drive-gate" />
               <div className="drive-part drive-housing" data-object-id="drive-housing" />

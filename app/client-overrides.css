@@ -25,3 +25,18 @@
 }
 .client-demo .bench-stone {background:var(--paper)}
 .client-demo .bench-charcoal {background:var(--rail)}
+
+/* Optional section-specific neutral assets. No selectors match the reference or earlier profiles. */
+.client-demo .hero-garden-context { position:absolute; z-index:4; inset:auto 0 0 auto; width:45%; height:43%; pointer-events:none; }
+.client-demo .hero-garden-context img { scale:1; object-fit:contain; object-position:right bottom; filter:drop-shadow(0 8px 7px #0002); }
+.client-demo [data-hero-scene="sectional-v1"][data-sectional-ready] picture { visibility:hidden; }
+.client-demo .sectional-planes {position:absolute;inset:0;display:grid;place-items:center;container-type:size;pointer-events:none;scale:1.12}
+.client-demo .sectional-film {position:relative;width:min(100cqw,calc(100cqh * 1280 / 854));aspect-ratio:1280/854;}
+.client-demo .sectional-film > span, .client-demo .sectional-aperture > span {position:absolute;inset:0;display:block;background: center / 100% 100% no-repeat;}
+.client-demo .sectional-shell { background-image:url('/assets/sectional-hero-shell.webp')!important; }
+.client-demo .sectional-leaf { background-image:url('/assets/sectional-hero-leaf.webp')!important; }
+.kontur-motion .client-demo [data-assembly-scene="sectional-v1"] .drive-part { inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none;background-size:contain;background-position:center; }
+.kontur-motion .client-demo [data-assembly-scene="sectional-v1"] .drive-gate { background-image:url('/assets/sectional-rail.webp'); }
+.kontur-motion .client-demo [data-assembly-scene="sectional-v1"] .drive-housing { background-image:url('/assets/sectional-motor.webp'); }
+.kontur-motion .client-demo [data-assembly-scene="sectional-v1"] .drive-pinion { background-image:url('/assets/sectional-carriage.webp'); transform:translate3d(var(--rack-travel,0%),calc(var(--rack-rise,0%) * -1),0); }
+@media (max-width:700px){.client-demo .hero-garden-context { width:48%; height:38%; right:0; bottom:12%;}}
