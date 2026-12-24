@@ -1,0 +1,27 @@
+/* Independently scoped client presentation; no root/default override. */
+.client-demo { min-height:100vh; color:var(--ink); background:var(--white); }
+.client-demo .client-wordmark { display:block;font-weight:650;font-size:clamp(14px,1.9vw,29px);line-height:1.04;letter-spacing:-.05em;overflow-wrap:anywhere; }
+.client-demo .wordmark { display:grid;place-items:center;min-height:40px;text-align:center; }
+.client-demo .client-brand-image { width:auto;max-width:100%;height:auto;max-height:62px;object-fit:contain; }
+.client-demo .motion-loader { background:var(--paper);color:var(--ink); }
+.client-demo .motion-loader .client-wordmark {font-size:clamp(20px,4vw,48px);max-width:90vw;text-align:center; }
+.client-demo .footer {background:var(--rail);}
+.client-demo .footer .client-brand-image {filter:none;background:var(--white);padding:5px;border-radius:2px;}
+.client-demo .footer .wordmark {justify-items:start;text-align:start;}
+.client-demo .client-disclosure {font-size:12px;line-height:1.4;margin-top:8px;max-width:72ch;opacity:1;color:inherit;}
+.client-demo .workshop-copy .client-disclosure {margin:8px 0 14px;max-width:42ch;}
+.client-demo .client-contact-links {display:flex;flex-wrap:wrap;gap:12px;}
+.client-demo .client-contact-links a {text-decoration:underline;text-underline-offset:3px;}
+.client-demo .case-study img {object-fit:contain;padding:22px;}
+.client-demo .channels a {overflow-wrap:anywhere;}
+.client-demo .client-mode-note {font-size:13px;margin:10px 0}
+.client-demo .hero-note-right { max-width:32%; }
+@media (max-width:700px){
+ .client-demo .utility {font-size:10px;line-height:1.3;}
+ .client-demo .wordmark {width:clamp(112px, 42vw, 174px);min-width:0;}
+ .client-demo .client-wordmark {font-size:clamp(12px,4.1vw,18px);}
+ .client-demo .client-brand-image {max-height:38px;}
+ .client-demo .hero-note-right {max-width:37%;font-size:10px;line-height:1.3;letter-spacing:.11em;}
+}
+.client-demo .bench-stone {background:var(--paper)}
+.client-demo .bench-charcoal {background:var(--rail)}

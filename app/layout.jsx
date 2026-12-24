@@ -1,6 +1,7 @@
 import '@fontsource-variable/onest';
 import './styles.css';
 import './motion.css';
+import './client-overrides.css';
 
 export const metadata = {
   title: 'КОНТУР — ворота, заборы и автоматика',
@@ -10,7 +11,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return <html lang="ru" suppressHydrationWarning><head>
     <script id="kontur-motion-boot" dangerouslySetInnerHTML={{__html:`
-      if (location.pathname === '/' && !location.hash) {
+      if ((location.pathname === '/' || location.pathname.startsWith('/clients/')) && !location.hash) {
         document.documentElement.dataset.motionBoot = 'preparing';
         window.konturBootTimeout = setTimeout(() => {
           if (document.documentElement.dataset.motionBoot === 'preparing') {

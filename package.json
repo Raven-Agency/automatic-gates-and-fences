@@ -6,7 +6,11 @@
     "build": "next build",
     "start": "next start",
     "qa:browser": "node .project-planning/check-browser.cjs",
-    "qa:motion": "node .project-planning/check-motion.cjs"
+    "qa:motion": "node .project-planning/check-motion.cjs",
+    "clients:registry": "node scripts/build-registry.mjs",
+    "prebuild": "npm run clients:registry",
+    "predev": "npm run clients:registry",
+    "test": "node --test checks/client-contracts.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "5.3.2",

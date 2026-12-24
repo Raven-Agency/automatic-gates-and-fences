@@ -92,7 +92,7 @@ export function Motion(){
   async function ready(){
     const profile=im.currentSrc.includes('mobile')||innerWidth<=700?'mobile':'desktop';
     const imageReady=im.decode().catch(async err=>{try{await limit(imageAt('/assets/motion/hero-'+profile+'-backup.webp'),850);if(alive)hero.dataset.gateFallback=profile;}catch{}throw err;});
-    const required=[imageReady,word.querySelector('img').decode().catch(err=>{if(alive)hero.dataset.titleFallback='true';throw err;}),header.querySelector('.wordmark img').decode(),document.fonts.load('650 14px "Onest Variable"','Изготовление и монтаж').then(f=>{if(!f.length)throw Error('Missing local typeface');})];
+    const required=[imageReady,word.querySelector('img').decode().catch(err=>{if(alive)hero.dataset.titleFallback='true';throw err;}),(header.querySelector('.wordmark img')?.decode() || document.fonts.ready),document.fonts.load('650 14px "Onest Variable"','Изготовление и монтаж').then(f=>{if(!f.length)throw Error('Missing local typeface');})];
     const ok=await limit(Promise.all(required),4100).then(()=>true,()=>false);if(!alive)return;
     clearTimeout(window.konturBootTimeout);if(root.dataset.motionBoot==='preparing')root.dataset.motionBoot=ok?'ready':'fallback';
     if(ok&&!reduce.matches&&!location.hash&&scrollY<40)gsap.fromTo(word.querySelector('img'),{clipPath:'inset(0 39% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.40,ease:'power2.out',clearProps:'clipPath'});

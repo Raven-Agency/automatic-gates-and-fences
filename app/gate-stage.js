@@ -44,7 +44,7 @@ export function setupStage(gsap,ST,track,safeTop,eligible) {
     const tl=gsap.timeline({defaults:{ease:'sine.inOut'}});tl.addLabel('catalog-read',0);
     const products=q(catalog,'.product'),samples=q(fence,'.material-grid article');
     const scheduled=(arr,fn)=>arr.forEach((v,i)=>fn(v,arr.length>1?i/(arr.length-1):0,i===arr.length-1));
-    const catCopy=q(catalog,'.section-head,.price-line'),fenceCopy=q(fence,'.section-head,.fence-prices'),motor=drive.querySelector('.automation-copy');
+    const catCopy=q(catalog,'.section-head,.price-line,.client-disclosure'),fenceCopy=q(fence,'.section-head,.fence-prices,.client-disclosure'),motor=drive.querySelector('.automation-copy');
     gsap.set([...fenceCopy,...samples,auto,motor],{opacity:0});
     tl.to(catCopy,{opacity:0,duration:.10},.252)
       .to(stage.querySelector('.bench-stone'),{opacity:1,duration:.16},.275)
